@@ -2354,6 +2354,35 @@ async function bootstrap() {
     });
   }
 
+  // Smart Animated Header (Hide on scroll down, Reveal on scroll up with fluid animation)
+  const header = document.getElementById('main-header');
+  let lastScrollY = window.scrollY;
+
+  window.addEventListener('scroll', () => {
+    if (!header) return;
+    const currentScrollY = window.scrollY;
+
+    // Apply dark glassmorphic styling when scrolled down
+    if (currentScrollY > 20) {
+      header.classList.add('bg-obsidian/95', 'backdrop-blur-md', 'border-borderDark/80', 'shadow-2xl');
+      header.classList.remove('border-transparent');
+    } else {
+      header.classList.remove('border-borderDark/80', 'shadow-2xl');
+      header.classList.add('border-transparent');
+    }
+
+    // Scroll Down -> Hide smoothly
+    if (currentScrollY > lastScrollY && currentScrollY > 100) {
+      header.style.transform = 'translateY(-100%)';
+    } 
+    // Scroll Up -> Reveal smoothly
+    else if (currentScrollY < lastScrollY) {
+      header.style.transform = 'translateY(0)';
+    }
+
+    lastScrollY = currentScrollY;
+  }, { passive: true });
+
   console.log(`[AETHER] Online. Catalog: ${catalog.length} specimens [${source.toUpperCase()}]. Orders: ${stagedOrders.length}.`);
 }
 

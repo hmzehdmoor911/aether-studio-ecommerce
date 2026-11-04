@@ -24,6 +24,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Animated Smart Header (Hide on Scroll Down, Reveal on Scroll Up) */
+#main-header {
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  will-change: transform;
+}
+
 /* Subtle Industrial Grid Background */
 .bg-tech-grid {
   background-size: 48px 48px;
