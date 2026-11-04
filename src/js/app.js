@@ -37,6 +37,14 @@ import {
   playWarningSound
 } from './audioEffects.js';
 
+import {
+  getLanguage,
+  setLanguage,
+  toggleLanguage as toggleLangCore,
+  applyLanguageToDOM,
+  t
+} from './i18n.js';
+
 // ----------------------------------------------------------------------------
 // GLOBAL APPLICATION STATE
 // ----------------------------------------------------------------------------
@@ -679,26 +687,30 @@ function createProductCardHTML(p) {
   const hasSale = effectivePrice < Number(p.price);
   const outOfStock = Number(p.stock) <= 0;
 
+  const isAr = getLanguage() === 'ar';
+  const quickScanLabel = t('btn_quick_scan') || 'QUICK SCAN';
+  const allocateLabel = outOfStock ? (t('status_depleted') || 'DEPLETED') : (t('btn_allocate') || '+ ALLOCATE');
+
   return `
     <div class="product-card group border border-borderDark bg-charcoal flex flex-col justify-between relative overflow-hidden transition-colors hover:border-alabaster/40">
       <div class="relative w-full aspect-[3/4] overflow-hidden bg-obsidian cursor-pointer" onclick="openProductPDP('${p.id}')">
         <img src="${p.images[0]}" alt="${p.title}" class="product-card-img product-card-img-primary absolute inset-0 w-full h-full object-cover" loading="lazy" />
         <img src="${secondaryImg}" alt="${p.title} alternate" class="product-card-img product-card-img-secondary absolute inset-0 w-full h-full object-cover opacity-0" loading="lazy" />
 
-        <div class="absolute top-3 left-3 flex flex-col gap-1 font-mono text-[9px] uppercase z-10">
-          ${p.isNew ? '<span class="bg-acid text-obsidian px-2 py-0.5 font-bold">ARCHIVE 04 NEW</span>' : ''}
-          ${hasSale ? '<span class="bg-red-500 text-alabaster px-2 py-0.5 font-bold">REDUCED ALLOCATION</span>' : ''}
-          ${p.isBestSeller ? '<span class="bg-obsidian/90 border border-borderDark text-silver px-2 py-0.5">BEST SELLER</span>' : ''}
-          ${p.originType === 'CLOUD POSTGRES' ? '<span class="bg-obsidian/90 border border-acid text-acid px-2 py-0.5">CLOUD LIVE</span>' : ''}
+        <div class="absolute top-3 ${isAr ? 'right-3' : 'left-3'} flex flex-col gap-1 font-mono text-[9px] uppercase z-10">
+          ${p.isNew ? `<span class="bg-acid text-obsidian px-2 py-0.5 font-bold">${isAr ? 'أرشيف 04 جديد' : 'ARCHIVE 04 NEW'}</span>` : ''}
+          ${hasSale ? `<span class="bg-red-500 text-alabaster px-2 py-0.5 font-bold">${isAr ? 'عرض خاص' : 'REDUCED ALLOCATION'}</span>` : ''}
+          ${p.isBestSeller ? `<span class="bg-obsidian/90 border border-borderDark text-silver px-2 py-0.5">${isAr ? 'الأكثر طلباً' : 'BEST SELLER'}</span>` : ''}
+          ${p.originType === 'CLOUD POSTGRES' ? `<span class="bg-obsidian/90 border border-acid text-acid px-2 py-0.5">${isAr ? 'سحابي حي' : 'CLOUD LIVE'}</span>` : ''}
         </div>
 
-        <button onclick="event.stopPropagation(); toggleWishlist('${p.id}')" class="absolute top-3 right-3 w-8 h-8 bg-obsidian/80 backdrop-blur-sm border border-borderDark flex items-center justify-center text-xs transition-colors hover:border-acid z-10">
+        <button onclick="event.stopPropagation(); toggleWishlist('${p.id}')" class="absolute top-3 ${isAr ? 'left-3' : 'right-3'} w-8 h-8 bg-obsidian/80 backdrop-blur-sm border border-borderDark flex items-center justify-center text-xs transition-colors hover:border-acid z-10">
           <span class="${inWish ? 'text-acid' : 'text-concrete hover:text-alabaster'}">★</span>
         </button>
 
         <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity z-10">
           <span class="bg-obsidian/90 px-2 py-1 border border-borderDark text-concrete">${p.gsm}</span>
-          <button onclick="event.stopPropagation(); openQuickView('${p.id}')" class="bg-alabaster text-obsidian px-3 py-1 font-bold uppercase hover:bg-acid">QUICK SCAN</button>
+          <button onclick="event.stopPropagation(); openQuickView('${p.id}')" class="bg-alabaster text-obsidian px-3 py-1 font-bold uppercase hover:bg-acid">${quickScanLabel}</button>
         </div>
       </div>
 
@@ -722,7 +734,7 @@ function createProductCardHTML(p) {
           </div>
 
           <button onclick="quickAddToCart('${p.id}')" ${outOfStock ? 'disabled' : ''} class="px-3 py-1.5 border text-xs font-bold uppercase transition-colors ${outOfStock ? 'border-borderDark text-concrete cursor-not-allowed' : 'border-acid bg-acid text-obsidian hover:bg-alabaster'}">
-            ${outOfStock ? 'DEPLETED' : '+ ALLOCATE'}
+            ${allocateLabel}
           </button>
         </div>
       </div>
@@ -731,14 +743,15 @@ function createProductCardHTML(p) {
 }
 
 function renderProductGrid(filter = 'All') {
-  const grid = document.getElementById('storefront-product-grid');
+  const grid = document.getElementById('storefront-product-grid') || document.getElementById('product-grid');
   if (!grid) return;
 
   const pub = getPublishedCatalog();
   const filtered = filter === 'All' ? pub : pub.filter(p => p.category.toLowerCase() === filter.toLowerCase());
 
   if (filtered.length === 0) {
-    grid.innerHTML = `<div class="col-span-full py-16 text-center font-mono text-xs text-concrete">NO ARCHIVAL SPECIMENS MATCHING CURRENT FILTER.</div>`;
+    const emptyMsg = getLanguage() === 'ar' ? 'لا توجد قطع معمارية مطابقة للتصنيف المحدد.' : 'NO ARCHIVAL SPECIMENS MATCHING CURRENT FILTER.';
+    grid.innerHTML = `<div class="col-span-full py-16 text-center font-mono text-xs text-concrete">${emptyMsg}</div>`;
     return;
   }
   grid.innerHTML = filtered.map(createProductCardHTML).join('');
@@ -746,10 +759,13 @@ function renderProductGrid(filter = 'All') {
 
 function filterCatalog(filter) {
   playHapticClick();
-  const buttons = document.querySelectorAll('.filter-btn');
+  const buttons = document.querySelectorAll('.catalog-filter-btn, .filter-btn');
   buttons.forEach(btn => {
-    btn.classList.toggle('border-acid', btn.getAttribute('data-filter') === filter);
-    btn.classList.toggle('text-acid', btn.getAttribute('data-filter') === filter);
+    const isMatch = btn.getAttribute('data-filter') === filter;
+    btn.classList.toggle('border-acid', isMatch);
+    btn.classList.toggle('text-acid', isMatch);
+    btn.classList.toggle('bg-alabaster', isMatch);
+    btn.classList.toggle('text-obsidian', isMatch);
   });
   renderProductGrid(filter);
 }
@@ -758,7 +774,7 @@ function filterAndScroll(filter) {
   navigateTo('home');
   filterCatalog(filter);
   setTimeout(() => {
-    const el = document.getElementById('specimens-section');
+    const el = document.getElementById('specimens-section') || document.getElementById('new-arrivals-section');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   }, 100);
 }
@@ -767,17 +783,30 @@ function renderCategories() {
   const grid = document.getElementById('categories-grid');
   if (!grid) return;
 
-  grid.innerHTML = CATEGORY_CARDS.map(c => `
-    <div onclick="filterAndScroll('${c.name}')" class="group relative aspect-[4/5] overflow-hidden border border-borderDark bg-obsidian cursor-pointer">
-      <img src="${c.img}" alt="${c.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
-      <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent"></div>
-      <div class="absolute bottom-4 left-4 right-4 font-mono">
-        <div class="text-[10px] text-acid font-bold tracking-widest uppercase">${c.subtitle}</div>
-        <div class="font-display font-extrabold text-xl text-alabaster uppercase">${c.name}</div>
-        <div class="text-[10px] text-concrete mt-1">${c.count}</div>
+  const isAr = getLanguage() === 'ar';
+
+  grid.innerHTML = CATEGORY_CARDS.map(c => {
+    let title = c.name;
+    let sub = c.subtitle;
+    if (isAr) {
+      if (c.name.toLowerCase().includes('outerwear')) { title = 'معاطف وسترات'; sub = 'دروع باليستية متقدمة'; }
+      else if (c.name.toLowerCase().includes('mid-layer')) { title = 'طبقات وسطى'; sub = 'عزل حراري حركي'; }
+      else if (c.name.toLowerCase().includes('pants')) { title = 'بناطيل تكتيكية'; sub = 'هندسة المفاصل المرنة'; }
+      else if (c.name.toLowerCase().includes('accessories')) { title = 'إكسسوارات ومعدات'; sub = 'أنظمة حمل مدمجة'; }
+    }
+
+    return `
+      <div onclick="filterAndScroll('${c.name}')" class="group relative aspect-[4/5] overflow-hidden border border-borderDark bg-obsidian cursor-pointer">
+        <img src="${c.img}" alt="${title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+        <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent"></div>
+        <div class="absolute bottom-4 left-4 right-4 font-mono">
+          <div class="text-[10px] text-acid font-bold tracking-widest uppercase">${sub}</div>
+          <div class="font-display font-extrabold text-xl text-alabaster uppercase">${title}</div>
+          <div class="text-[10px] text-concrete mt-1">${c.count}</div>
+        </div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function renderBestSellers() {
@@ -1256,14 +1285,16 @@ function updateCartUI() {
   if (!list) return;
 
   if (cart.length === 0) {
+    const isAr = getLanguage() === 'ar';
     list.innerHTML = `
       <div class="py-20 text-center font-mono space-y-4">
-        <div class="text-acid text-2xl">EMPTY ALLOCATION BAG</div>
-        <p class="text-concrete text-xs max-w-xs mx-auto">NO ARCHIVAL SPECIMENS CURRENTLY STAGED FOR CHECKOUT.</p>
-        <button onclick="toggleDrawer('cartDrawer'); navigateTo('home')" class="px-6 py-2 border border-acid text-acid hover:bg-acid hover:text-obsidian text-xs font-bold uppercase">EXPLORE CATALOG</button>
+        <div class="text-acid text-2xl font-bold">${isAr ? 'حقيبة المقتنيات فارغة' : 'EMPTY ALLOCATION BAG'}</div>
+        <p class="text-concrete text-xs max-w-xs mx-auto">${isAr ? 'لم يتم اختيار أي قطع معمارية من الأرشيف بعد.' : 'NO ARCHIVAL SPECIMENS CURRENTLY STAGED FOR CHECKOUT.'}</p>
+        <button onclick="toggleDrawer('cartDrawer'); navigateTo('home')" class="px-6 py-2 border border-acid text-acid hover:bg-acid hover:text-obsidian text-xs font-bold uppercase">${isAr ? 'تصفح الكتالوج' : 'EXPLORE CATALOG'}</button>
       </div>
     `;
-    document.getElementById('cart-subtotal').textContent = formatPrice(0);
+    const subtotalEl = document.getElementById('cart-subtotal');
+    if (subtotalEl) subtotalEl.textContent = formatPrice(0);
     renderCheckoutSummary(0, 0);
     return;
   }
@@ -1344,11 +1375,12 @@ function renderWishlistUI() {
   const container = document.getElementById('wishlist-items-container');
   if (!container) return;
 
-  const countEls = document.querySelectorAll('#nav-wishlist-count, #drawer-wishlist-count');
-  countEls.forEach(el => el.textContent = `[${wishlist.length}]`);
+  const countEls = document.querySelectorAll('#nav-wishlist-count, #drawer-wishlist-count, #wishlist-counter');
+  countEls.forEach(el => el.textContent = `${wishlist.length}`);
 
+  const isAr = getLanguage() === 'ar';
   if (wishlist.length === 0) {
-    container.innerHTML = `<div class="py-16 text-center font-mono text-xs text-concrete">NO SAVED SPECIMENS IN WISHLIST.</div>`;
+    container.innerHTML = `<div class="py-16 text-center font-mono text-xs text-concrete">${isAr ? 'لا توجد قطع محفوظة في الأرشيف حالياً.' : 'NO SAVED SPECIMENS IN WISHLIST.'}</div>`;
     return;
   }
 
@@ -1364,7 +1396,7 @@ function renderWishlistUI() {
             <button onclick="toggleWishlist('${p.id}')" class="text-concrete hover:text-red-400 text-xs">✕</button>
           </div>
           <div class="text-[10px] text-acid font-bold">${formatPrice(getEffectivePrice(p))}</div>
-          <button onclick="quickAddToCart('${p.id}'); toggleDrawer('wishlistDrawer')" class="mt-2 w-full py-1.5 bg-acid text-obsidian text-[10px] font-bold uppercase">MOVE TO BAG</button>
+          <button onclick="quickAddToCart('${p.id}'); toggleDrawer('wishlistDrawer')" class="mt-2 w-full py-1.5 bg-acid text-obsidian text-[10px] font-bold uppercase">${isAr ? 'نقل إلى الحقيبة' : 'MOVE TO BAG'}</button>
         </div>
       </div>
     `;
@@ -2527,6 +2559,24 @@ window.updateFittingGarment = updateFittingGarment;
 window.toggleFitHeatmap = toggleFitHeatmap;
 window.executeSmartSearch = executeSmartSearch;
 window.openQuickView = openQuickView;
+window.toggleLanguage = handleToggleLanguage;
+window.setLanguage = setLanguage;
+window.getLanguage = getLanguage;
+window.t = t;
+
+function handleToggleLanguage() {
+  playHapticClick();
+  const nextLang = toggleLangCore();
+  const isAr = nextLang === 'ar';
+  showToast(isAr ? 'تم تحويل لغة المتجر إلى العربية' : 'INTERFACE SWITCHED TO ENGLISH');
+  renderAllStorefrontSections();
+  updateShowcaseDetailsUI();
+  updateCartUI();
+  renderWishlistUI();
+  if (currentPDPProduct) {
+    renderPDP(currentPDPProduct.id);
+  }
+}
 
 // ----------------------------------------------------------------------------
 // BOOTSTRAP INITIALIZATION
@@ -2536,6 +2586,9 @@ async function bootstrap() {
 
   // Initialize Supabase from Env / LocalStorage
   initSupabaseClient();
+
+  // Initialize Language & Translations
+  applyLanguageToDOM();
 
   // Populate config modal inputs if stored
   const { url: storedUrl, key: storedKey } = getStoredCredentials();

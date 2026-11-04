@@ -6,10 +6,10 @@
   <title>AETHER // STUDIO [ARCHIVE 04] — Technical Luxury & 3D Garment Engineering</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Syne (Display), Space Grotesk (Body), JetBrains Mono (Technical Metadata) -->
+  <!-- Google Fonts: Cairo & IBM Plex Sans Arabic (Arabic Display/Body), Syne, Space Grotesk, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
   <!-- Three.js r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <!-- GSAP for fluid kinetic transitions -->
@@ -222,16 +222,23 @@
   <div class="bg-charcoal border-b border-borderDark text-[11px] font-mono tracking-widest uppercase py-2 px-4 flex items-center justify-between z-50 relative">
     <div class="flex items-center space-x-4">
       <span class="inline-block w-2 h-2 bg-acid animate-pulse"></span>
-      <span class="text-alabaster">ARCHIVE 04 // MONOLITH CAPSULE NOW LIVE</span>
+      <span id="top-announcement" data-i18n="top_announcement" class="text-alabaster">ARCHIVE 04 // MONOLITH CAPSULE NOW LIVE</span>
       <span class="hidden md:inline text-concrete">|</span>
-      <span class="hidden md:inline text-concrete">COMPLIMENTARY EXPRESS COURIER ON ORDERS EXCEEDING $350 USD</span>
+      <span data-i18n="top_free_shipping" class="hidden md:inline text-concrete">COMPLIMENTARY EXPRESS COURIER ON ORDERS EXCEEDING $350 USD</span>
     </div>
-    <div class="flex items-center space-x-6">
-      <button onclick="openModal('fittingRoomModal')" class="hover:text-acid transition-colors flex items-center gap-1.5">
-        <span>[3D FIT LAB]</span>
+    <div class="flex items-center space-x-5">
+      <!-- Quick Language Switcher in Top Bar -->
+      <button onclick="toggleLanguage()" class="hover:text-acid transition-colors flex items-center gap-1.5 text-concrete hover:text-alabaster">
+        <span class="text-acid">🌐</span>
+        <span id="top-lang-toggle-text">العربية</span>
       </button>
+
+      <button onclick="openModal('fittingRoomModal')" class="hover:text-acid transition-colors flex items-center gap-1.5">
+        <span data-i18n="top_fit_lab">[3D FIT LAB]</span>
+      </button>
+
       <div class="hidden sm:flex items-center space-x-2 text-concrete">
-        <span>LOC:</span>
+        <span data-i18n="top_loc">LOC:</span>
         <select id="currencySelector" onchange="changeCurrency(this.value)" class="bg-transparent text-alabaster font-mono focus:outline-none cursor-pointer">
           <option value="USD" class="bg-obsidian">USD ($)</option>
           <option value="EUR" class="bg-obsidian">EUR (€)</option>
@@ -259,36 +266,46 @@
           </div>
           <div>
             <span class="font-display font-extrabold text-lg sm:text-xl tracking-tightest block leading-none">AETHER // STUDIO</span>
-            <span class="font-mono text-[9px] tracking-widest text-concrete block mt-0.5">KINETIC ARCHIVE SYS</span>
+            <span data-i18n="brand_subtitle" class="font-mono text-[9px] tracking-widest text-concrete block mt-0.5">KINETIC ARCHIVE SYS</span>
           </div>
         </a>
       </div>
 
       <!-- Center: Architectural Navigation Links -->
       <nav class="hidden lg:flex items-center space-x-8 text-xs font-mono uppercase tracking-widest">
-        <button onclick="navigateTo('home')" class="nav-link hover:text-acid transition-colors py-2 relative text-alabaster">Home</button>
-        <button onclick="filterAndScroll('Men')" class="nav-link hover:text-acid transition-colors py-2 text-concrete hover:text-alabaster">Men</button>
-        <button onclick="filterAndScroll('Women')" class="nav-link hover:text-acid transition-colors py-2 text-concrete hover:text-alabaster">Women</button>
+        <button onclick="navigateTo('home')" data-i18n="nav_home" class="nav-link hover:text-acid transition-colors py-2 relative text-alabaster">Home</button>
+        <button onclick="filterAndScroll('Men')" data-i18n="nav_men" class="nav-link hover:text-acid transition-colors py-2 text-concrete hover:text-alabaster">Men</button>
+        <button onclick="filterAndScroll('Women')" data-i18n="nav_women" class="nav-link hover:text-acid transition-colors py-2 text-concrete hover:text-alabaster">Women</button>
         <button onclick="filterAndScroll('New')" class="nav-link hover:text-acid transition-colors py-2 text-concrete hover:text-alabaster flex items-center gap-1">
-          <span>New Arrivals</span>
+          <span data-i18n="nav_new">New Arrivals</span>
           <span class="text-[9px] bg-acid text-obsidian px-1 font-bold">08</span>
         </button>
-        <button onclick="scrollToSection('editorial-section')" class="nav-link hover:text-acid transition-colors py-2 text-concrete hover:text-alabaster">Collections</button>
-        <button onclick="scrollToSection('brand-story-section')" class="nav-link hover:text-acid transition-colors py-2 text-concrete hover:text-alabaster">Architecture</button>
-        <button onclick="navigateTo('admin')" class="px-2.5 py-1 border border-borderDark hover:border-acid text-silver hover:text-acid transition-all">
+        <button onclick="scrollToSection('editorial-section')" data-i18n="nav_collections" class="nav-link hover:text-acid transition-colors py-2 text-concrete hover:text-alabaster">Collections</button>
+        <button onclick="scrollToSection('brand-story-section')" data-i18n="nav_architecture" class="nav-link hover:text-acid transition-colors py-2 text-concrete hover:text-alabaster">Architecture</button>
+        <button onclick="navigateTo('admin')" data-i18n="nav_admin" class="px-2.5 py-1 border border-borderDark hover:border-acid text-silver hover:text-acid transition-all">
           [ADMIN CMS]
         </button>
       </nav>
 
-      <!-- Right: Utility Icons -->
-      <div class="flex items-center space-x-3 sm:space-x-5">
+      <!-- Right: Utility Icons & Cyber Language Switcher -->
+      <div class="flex items-center space-x-2.5 sm:space-x-4">
+        <!-- CYBER-LUXURY LANGUAGE SWITCHER PILL -->
+        <button onclick="toggleLanguage()" id="lang-toggle-btn" class="lang-switcher-btn group relative inline-flex items-center space-x-1.5 sm:space-x-2 bg-charcoal/90 border border-borderDark hover:border-acid px-3 py-1.5 font-mono text-xs tracking-wider transition-all select-none backdrop-blur-md" title="Switch Language / تبديل اللغة (English / العربية)">
+          <span class="w-1.5 h-1.5 bg-acid rounded-full animate-pulse"></span>
+          <span class="flex items-center space-x-1 font-mono text-[11px]">
+            <span id="lang-label-en" class="text-acid font-bold transition-colors">EN</span>
+            <span class="text-concrete">/</span>
+            <span id="lang-label-ar" class="text-concrete hover:text-alabaster transition-colors">عربي</span>
+          </span>
+        </button>
+
         <!-- Smart Search -->
         <button onclick="openModal('searchModal')" class="p-2 text-alabaster hover:text-acid transition-colors flex items-center space-x-2" title="Smart Search">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="7" stroke-width="1.5"/>
             <path stroke-linecap="square" stroke-width="1.5" d="M20 20l-4-4"/>
           </svg>
-          <span class="hidden xl:inline font-mono text-[11px] text-concrete tracking-widest">SEARCH</span>
+          <span data-i18n="btn_search" class="hidden xl:inline font-mono text-[11px] text-concrete tracking-widest">SEARCH</span>
         </button>
 
         <!-- Virtual Fitting Room Trigger -->
@@ -297,7 +314,7 @@
             <path stroke-width="1.5" d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/>
             <path stroke-width="1.5" d="M12 22V12M3 7l9 5 9-5"/>
           </svg>
-          <span class="text-[11px]">3D TRY-ON</span>
+          <span data-i18n="btn_tryon" class="text-[11px]">3D TRY-ON</span>
         </button>
 
         <!-- Wishlist Trigger -->
@@ -313,7 +330,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="square" stroke-width="1.75" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
           </svg>
-          <span class="hidden sm:inline">BAG</span>
+          <span data-i18n="btn_bag" class="hidden sm:inline">BAG</span>
           <span id="cart-counter" class="px-1.5 py-0.2 bg-obsidian text-alabaster text-[10px]">0</span>
         </button>
       </div>
@@ -322,12 +339,21 @@
     <!-- Mobile Navigation Drawer -->
     <div id="mobile-menu" class="hidden lg:hidden bg-obsidian border-b border-borderDark px-6 py-8 space-y-6 font-mono uppercase text-sm tracking-widest">
       <div class="grid grid-cols-2 gap-4">
-        <button onclick="navigateTo('home'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark hover:text-acid">01 / HOME</button>
-        <button onclick="filterAndScroll('Men'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark hover:text-acid">02 / MEN</button>
-        <button onclick="filterAndScroll('Women'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark hover:text-acid">03 / WOMEN</button>
-        <button onclick="filterAndScroll('New'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark hover:text-acid">04 / NEW ARRIVALS</button>
-        <button onclick="openModal('fittingRoomModal'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark text-acid">05 / 3D FIT LAB</button>
-        <button onclick="navigateTo('admin'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark text-silver">06 / ADMIN CMS</button>
+        <button onclick="navigateTo('home'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark hover:text-acid" data-i18n="nav_home">01 / HOME</button>
+        <button onclick="filterAndScroll('Men'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark hover:text-acid" data-i18n="nav_men">02 / MEN</button>
+        <button onclick="filterAndScroll('Women'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark hover:text-acid" data-i18n="nav_women">03 / WOMEN</button>
+        <button onclick="filterAndScroll('New'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark hover:text-acid" data-i18n="nav_new">04 / NEW ARRIVALS</button>
+        <button onclick="openModal('fittingRoomModal'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark text-acid" data-i18n="top_fit_lab">05 / 3D FIT LAB</button>
+        <button onclick="navigateTo('admin'); toggleMobileMenu()" class="text-left py-2 border-b border-borderDark text-silver" data-i18n="nav_admin">06 / ADMIN CMS</button>
+      </div>
+      <div class="pt-4 border-t border-borderDark flex justify-between items-center">
+        <span class="text-concrete text-xs flex items-center gap-2">
+          <span>🌐</span>
+          <span data-i18n="mobile_lang">LANGUAGE / اللغة</span>
+        </span>
+        <button onclick="toggleLanguage(); toggleMobileMenu()" class="px-4 py-2 bg-charcoal border border-borderDark hover:border-acid text-acid font-bold text-xs uppercase transition-all">
+          <span id="mobile-lang-badge">عربي</span>
+        </button>
       </div>
     </div>
   </header>
@@ -363,12 +389,12 @@
           <!-- Technical Tag -->
           <div class="inline-flex items-center space-x-3 px-3 py-1.5 bg-surface/90 border border-borderDark backdrop-blur-md pointer-events-auto">
             <span class="w-2 h-2 bg-acid"></span>
-            <span class="font-mono text-[11px] tracking-widest uppercase text-alabaster">COLLECTION 026 // INDUSTRIAL PROTECTION</span>
+            <span data-i18n="hero_tag" class="font-mono text-[11px] tracking-widest uppercase text-alabaster">COLLECTION 026 // INDUSTRIAL PROTECTION</span>
           </div>
 
           <!-- Massive Display Headline -->
           <div class="space-y-2">
-            <h1 class="font-display font-extrabold text-5xl sm:text-7xl xl:text-8xl tracking-tightest leading-[0.92] uppercase text-alabaster">
+            <h1 data-i18n="hero_title" data-i18n-html="true" class="font-display font-extrabold text-5xl sm:text-7xl xl:text-8xl tracking-tightest leading-[0.92] uppercase text-alabaster">
               WEAR YOUR <br/>
               <span class="text-transparent bg-clip-text bg-gradient-to-r from-alabaster via-silver to-acid">IDENTITY.</span>
             </h1>
@@ -376,27 +402,27 @@
 
           <!-- Subheadline & Spec Metadata -->
           <div class="flex flex-col sm:flex-row sm:items-center gap-6 pt-2">
-            <p class="text-base sm:text-xl text-concrete max-w-md font-light leading-relaxed">
+            <p data-i18n="hero_desc" class="text-base sm:text-xl text-concrete max-w-md font-light leading-relaxed">
               Designed for those who refuse to blend in. Architectural silhouettes engineered from 3-layer ballistic membranes and zero-waste kinetic patterns.
             </p>
             <div class="border-l border-borderDark pl-4 font-mono text-[11px] text-concrete space-y-1">
-              <div>WATERPROOF: 28,000MM</div>
-              <div>MEMBRANE: CARBON-NYLON 6.6</div>
-              <div>EDITION: LIMITED [300 UNITS]</div>
+              <div data-i18n="hero_spec_water">WATERPROOF: 28,000MM</div>
+              <div data-i18n="hero_spec_membrane">MEMBRANE: CARBON-NYLON 6.6</div>
+              <div data-i18n="hero_spec_edition">EDITION: LIMITED [300 UNITS]</div>
             </div>
           </div>
 
           <!-- CTA Buttons -->
           <div class="flex flex-wrap items-center gap-4 pt-4 pointer-events-auto">
             <button onclick="scrollToSection('showcase-section')" class="group relative inline-flex items-center space-x-4 bg-alabaster text-obsidian hover:bg-acid px-8 py-4 font-mono text-xs font-bold uppercase tracking-widest transition-all duration-300">
-              <span>EXPLORE COLLECTION</span>
+              <span data-i18n="hero_cta_explore">EXPLORE COLLECTION</span>
               <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="square" stroke-width="2" d="M5 12h14M13 5l7 7-7 7"/>
               </svg>
             </button>
 
             <button onclick="scrollToSection('new-arrivals-section')" class="group inline-flex items-center space-x-4 bg-obsidian/80 hover:bg-surface text-alabaster border border-alabaster/30 hover:border-acid px-8 py-4 font-mono text-xs uppercase tracking-widest transition-all duration-300 backdrop-blur-md">
-              <span>SHOP NEW ARRIVALS</span>
+              <span data-i18n="hero_cta_new">SHOP NEW ARRIVALS</span>
               <span class="text-acid font-mono">[08]</span>
             </button>
           </div>
@@ -405,28 +431,18 @@
 
       <!-- Interactive 3D Viewport Controls Bar (Bottom Right of Hero) -->
       <div class="absolute bottom-6 right-4 sm:right-8 z-20 flex flex-wrap items-center gap-2 bg-obsidian/90 border border-borderDark p-2 backdrop-blur-md">
-        <span class="font-mono text-[10px] text-concrete px-2 uppercase hidden sm:inline">3D SCULPTURE: DRAG TO ROTATE</span>
-        <button onclick="setHeroShaderMode('solid')" id="btn-hero-solid" class="px-3 py-1.5 font-mono text-[10px] uppercase bg-acid text-obsidian font-bold transition-all">CARBON SHELL</button>
-        <button onclick="setHeroShaderMode('wireframe')" id="btn-hero-wire" class="px-3 py-1.5 font-mono text-[10px] uppercase bg-surface text-concrete hover:text-alabaster transition-all">WIREFRAME MESH</button>
-        <button onclick="setHeroShaderMode('chrome')" id="btn-hero-chrome" class="px-3 py-1.5 font-mono text-[10px] uppercase bg-surface text-concrete hover:text-alabaster transition-all">LIQUID SILVER</button>
+        <span data-i18n="hero_3d_hint" class="font-mono text-[10px] text-concrete px-2 uppercase hidden sm:inline">3D SCULPTURE: DRAG TO ROTATE</span>
+        <button onclick="setHeroShaderMode('solid')" id="btn-hero-solid" data-i18n="hero_shader_solid" class="px-3 py-1.5 font-mono text-[10px] uppercase bg-acid text-obsidian font-bold transition-all">CARBON SHELL</button>
+        <button onclick="setHeroShaderMode('wireframe')" id="btn-hero-wire" data-i18n="hero_shader_wire" class="px-3 py-1.5 font-mono text-[10px] uppercase bg-surface text-concrete hover:text-alabaster transition-all">WIREFRAME MESH</button>
+        <button onclick="setHeroShaderMode('chrome')" id="btn-hero-chrome" data-i18n="hero_shader_chrome" class="px-3 py-1.5 font-mono text-[10px] uppercase bg-surface text-concrete hover:text-alabaster transition-all">LIQUID SILVER</button>
       </div>
     </section>
 
     <!-- KINETIC TECHNICAL TICKER -->
     <div class="bg-acid text-obsidian py-3 border-b border-obsidian overflow-hidden select-none">
       <div class="animate-marquee font-mono text-xs font-bold tracking-widest uppercase flex items-center space-x-12">
-        <span>// ARCHIVE 04 MONOLITH SERIES</span>
-        <span>360° REAL-TIME 3D GARMENT INSPECTION</span>
-        <span>// ZERO-WASTE PATTERN ENGINEERING</span>
-        <span>HIGH-TENSILE DYNEEMA & GORE-INSPIRED SHELLS</span>
-        <span>// VIRTUAL DRAPE & TENSION LAB ENABLED</span>
-        <span>WORLDWIDE SERIALIZED DISPATCH</span>
-        <span>// ARCHIVE 04 MONOLITH SERIES</span>
-        <span>360° REAL-TIME 3D GARMENT INSPECTION</span>
-        <span>// ZERO-WASTE PATTERN ENGINEERING</span>
-        <span>HIGH-TENSILE DYNEEMA & GORE-INSPIRED SHELLS</span>
-        <span>// VIRTUAL DRAPE & TENSION LAB ENABLED</span>
-        <span>WORLDWIDE SERIALIZED DISPATCH</span>
+        <span data-i18n="ticker_text">// ARCHIVE 04 MONOLITH SERIES ◆ 360° REAL-TIME 3D GARMENT INSPECTION ◆ ZERO-WASTE PATTERN ENGINEERING ◆ HIGH-TENSILE DYNEEMA & GORE SHELLS ◆ VIRTUAL DRAPE LAB ◆ WORLDWIDE SERIALIZED DISPATCH //</span>
+        <span data-i18n="ticker_text">// ARCHIVE 04 MONOLITH SERIES ◆ 360° REAL-TIME 3D GARMENT INSPECTION ◆ ZERO-WASTE PATTERN ENGINEERING ◆ HIGH-TENSILE DYNEEMA & GORE SHELLS ◆ VIRTUAL DRAPE LAB ◆ WORLDWIDE SERIALIZED DISPATCH //</span>
       </div>
     </div>
 
@@ -435,13 +451,11 @@
       <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6">
         <div>
           <div class="flex items-center space-x-2 font-mono text-xs text-acid uppercase tracking-widest mb-2">
-            <span>[01 // INTERACTIVE 3D ATELIER]</span>
-            <span>—</span>
-            <span>WEBGL REAL-TIME SHADER</span>
+            <span data-i18n="showcase_badge">[01 // INTERACTIVE 3D ATELIER] — WEBGL REAL-TIME SHADER</span>
           </div>
-          <h2 class="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tightest">360° GARMENT ARCHITECTURE</h2>
+          <h2 data-i18n="showcase_title" class="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tightest">360° GARMENT ARCHITECTURE</h2>
         </div>
-        <p class="font-mono text-xs text-concrete max-w-md">
+        <p data-i18n="showcase_desc" class="font-mono text-xs text-concrete max-w-md">
           Inspect our signature silhouettes in real-time 3D space. Rotate 360°, toggle structural wireframe topology, test studio lighting rigs, and switch colorway treatments.
         </p>
       </div>
@@ -451,7 +465,7 @@
         <!-- Left Column: Garment Selector List -->
         <div class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-borderDark p-6 flex flex-col justify-between space-y-6">
           <div class="space-y-2">
-            <span class="font-mono text-[10px] text-concrete tracking-widest uppercase block mb-4">SELECT ARCHIVE SPECIMEN:</span>
+            <span data-i18n="showcase_select_specimen" class="font-mono text-[10px] text-concrete tracking-widest uppercase block mb-4">SELECT ARCHIVE SPECIMEN:</span>
             <div id="showcase-selector-list" class="space-y-2">
               <!-- Populated dynamically via JS -->
             </div>
@@ -460,19 +474,19 @@
           <!-- Telemetry Spec Readout -->
           <div class="bg-obsidian border border-borderDark p-4 space-y-3 font-mono text-xs">
             <div class="flex justify-between text-concrete">
-              <span>GARMENT WEIGHT:</span>
+              <span data-i18n="showcase_weight">GARMENT WEIGHT:</span>
               <span id="spec-gsm" class="text-alabaster">640 GSM</span>
             </div>
             <div class="flex justify-between text-concrete">
-              <span>HYDROSTATIC HEAD:</span>
+              <span data-i18n="showcase_water">HYDROSTATIC HEAD:</span>
               <span id="spec-water" class="text-acid">28,000 MM</span>
             </div>
             <div class="flex justify-between text-concrete">
-              <span>CONSTRUCTION:</span>
+              <span data-i18n="showcase_construction">CONSTRUCTION:</span>
               <span id="spec-seam" class="text-alabaster">ULTRASONIC TAPED</span>
             </div>
             <div class="flex justify-between text-concrete">
-              <span>3D TOPOLOGY:</span>
+              <span data-i18n="showcase_topology">3D TOPOLOGY:</span>
               <span class="text-silver">4,820 POLYGONS</span>
             </div>
           </div>
@@ -521,7 +535,7 @@
 
             <!-- Colorway Swatches -->
             <div class="space-y-2">
-              <span class="font-mono text-[10px] uppercase tracking-widest text-concrete block">COLORWAY TREATMENT: <strong id="showcase-color-name" class="text-alabaster">OBSIDIAN BLACK</strong></span>
+              <span class="font-mono text-[10px] uppercase tracking-widest text-concrete block"><span data-i18n="showcase_colorway">COLORWAY:</span> <strong id="showcase-color-name" class="text-alabaster">OBSIDIAN BLACK</strong></span>
               <div id="showcase-colors" class="flex items-center space-x-3 pt-1">
                 <!-- Populated by JS -->
               </div>
@@ -530,7 +544,7 @@
             <!-- Size Selection -->
             <div class="space-y-2">
               <div class="flex justify-between items-center font-mono text-[10px] uppercase tracking-widest">
-                <span class="text-concrete">SELECT SIZE:</span>
+                <span data-i18n="showcase_select_size" class="text-concrete">SELECT SIZE:</span>
                 <button onclick="openModal('sizeGuideModal')" class="text-acid underline hover:text-alabaster">SIZE MATRIX</button>
               </div>
               <div id="showcase-sizes" class="grid grid-cols-5 gap-2 pt-1 font-mono text-xs">
@@ -541,11 +555,10 @@
 
           <div class="space-y-3 pt-8">
             <button onclick="addShowcaseProductToCart()" class="w-full py-4 bg-alabaster text-obsidian hover:bg-acid font-mono text-xs font-bold uppercase tracking-widest transition-all flex items-center justify-center space-x-2">
-              <span>ADD SPECIMEN TO BAG</span>
-              <span>+</span>
+              <span data-i18n="showcase_add_btn">+ ADD TO ALLOCATION BAG</span>
             </button>
             <button onclick="openCurrentShowcasePDP()" class="w-full py-3 bg-obsidian border border-borderDark hover:border-alabaster text-alabaster font-mono text-[11px] uppercase tracking-widest transition-all">
-              OPEN FULL TECHNICAL DOSSIER →
+              <span data-i18n="showcase_view_pdp">VIEW FULL SPECIFICATION DOSSIER →</span>
             </button>
           </div>
         </div>
@@ -556,19 +569,19 @@
     <section id="new-arrivals-section" class="py-24 px-4 sm:px-8 max-w-[1600px] mx-auto border-b border-borderDark">
       <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
         <div>
-          <div class="font-mono text-xs text-acid uppercase tracking-widest mb-2">[02 // ARCHIVE RELEASE]</div>
-          <h2 class="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tightest">NEW ARRIVALS // DROP 04</h2>
+          <div data-i18n="catalog_badge" class="font-mono text-xs text-acid uppercase tracking-widest mb-2">[02 // ARCHIVE RELEASE]</div>
+          <h2 data-i18n="catalog_title" class="font-display font-extrabold text-3xl sm:text-5xl uppercase tracking-tightest">NEW ARRIVALS // DROP 04</h2>
         </div>
 
         <!-- Category & Gender Filter Bar -->
         <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-          <button onclick="filterCatalog('All')" data-filter="All" class="catalog-filter-btn px-4 py-2 bg-alabaster text-obsidian font-bold uppercase transition-all">ALL SPECIMENS</button>
-          <button onclick="filterCatalog('Men')" data-filter="Men" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">MEN</button>
-          <button onclick="filterCatalog('Women')" data-filter="Women" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">WOMEN</button>
-          <button onclick="filterCatalog('Jackets')" data-filter="Jackets" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">JACKETS</button>
-          <button onclick="filterCatalog('Hoodies')" data-filter="Hoodies" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">HOODIES</button>
-          <button onclick="filterCatalog('Pants')" data-filter="Pants" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">PANTS</button>
-          <button onclick="filterCatalog('Sneakers')" data-filter="Sneakers" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">SNEAKERS</button>
+          <button onclick="filterCatalog('All')" data-filter="All" data-i18n="filter_all" class="catalog-filter-btn px-4 py-2 bg-alabaster text-obsidian font-bold uppercase transition-all">ALL SPECIMENS</button>
+          <button onclick="filterCatalog('Men')" data-filter="Men" data-i18n="nav_men" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">MEN</button>
+          <button onclick="filterCatalog('Women')" data-filter="Women" data-i18n="nav_women" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">WOMEN</button>
+          <button onclick="filterCatalog('Jackets')" data-filter="Jackets" data-i18n="filter_outerwear" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">JACKETS</button>
+          <button onclick="filterCatalog('Hoodies')" data-filter="Hoodies" data-i18n="filter_midlayers" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">HOODIES</button>
+          <button onclick="filterCatalog('Pants')" data-filter="Pants" data-i18n="filter_pants" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">PANTS</button>
+          <button onclick="filterCatalog('Sneakers')" data-filter="Sneakers" data-i18n="filter_footwear" class="catalog-filter-btn px-4 py-2 bg-surface border border-borderDark text-concrete hover:text-alabaster uppercase transition-all">SNEAKERS</button>
         </div>
       </div>
 
@@ -830,7 +843,7 @@
     <!-- Breadcrumb & Back Navigation -->
     <div class="flex flex-wrap items-center justify-between gap-4 pb-8 mb-8 border-b border-borderDark font-mono text-xs">
       <button onclick="navigateTo('home')" class="inline-flex items-center space-x-2 text-concrete hover:text-acid transition-colors">
-        <span>← RETURN TO ARCHIVE CATALOG</span>
+        <span data-i18n="pdp_return">← RETURN TO ARCHIVE CATALOG</span>
       </button>
       <div class="flex items-center space-x-2 text-concrete">
         <span>ARCHIVE 04</span>
@@ -848,15 +861,15 @@
         <!-- Mode Switcher Bar -->
         <div class="flex flex-wrap items-center justify-between gap-2 bg-charcoal border border-borderDark p-3">
           <div class="flex items-center space-x-2">
-            <button onclick="switchPDPViewMode('gallery')" id="pdp-mode-gallery" class="px-4 py-2 font-mono text-xs uppercase bg-acid text-obsidian font-bold transition-all">
+            <button onclick="switchPDPViewMode('gallery')" id="pdp-mode-gallery" data-i18n="pdp_tab_gallery" class="px-4 py-2 font-mono text-xs uppercase bg-acid text-obsidian font-bold transition-all">
               EDITORIAL PHOTOGRAPHY
             </button>
             <button onclick="switchPDPViewMode('3d')" id="pdp-mode-3d" class="px-4 py-2 font-mono text-xs uppercase bg-obsidian text-alabaster border border-borderDark hover:border-acid transition-all flex items-center space-x-2">
               <span class="w-2 h-2 bg-acid rounded-full animate-pulse"></span>
-              <span>360° 3D STUDIO TURNTABLE</span>
+              <span data-i18n="pdp_tab_3d">360° 3D STUDIO TURNTABLE</span>
             </button>
           </div>
-          <span class="font-mono text-[10px] text-concrete hidden sm:inline" id="pdp-viewer-hint">HOVER IMAGE FOR OPTICAL LOUPE ZOOM</span>
+          <span class="font-mono text-[10px] text-concrete hidden sm:inline" id="pdp-viewer-hint" data-i18n="pdp_loupe_hint">HOVER IMAGE FOR OPTICAL LOUPE ZOOM</span>
         </div>
 
         <!-- Mode A: High-Res Zoomable Editorial Gallery -->
@@ -866,7 +879,7 @@
           </div>
           <div class="sm:col-span-10 order-1 sm:order-2 zoom-container border border-borderDark bg-charcoal h-[520px] sm:h-[640px] relative" onmousemove="handleImageZoom(event)" onmouseleave="resetImageZoom(event)">
             <img id="pdp-main-image" src="" alt="Product Detail" class="zoom-image w-full h-full object-cover" />
-            <div class="pointer-events-none absolute bottom-4 right-4 bg-obsidian/80 border border-borderDark px-3 py-1 font-mono text-[10px] text-concrete">
+            <div data-i18n="pdp_loupe_active" class="pointer-events-none absolute bottom-4 right-4 bg-obsidian/80 border border-borderDark px-3 py-1 font-mono text-[10px] text-concrete">
               OPTICAL 2.0X LOUPE ACTIVE
             </div>
           </div>
@@ -876,17 +889,17 @@
         <div id="pdp-3d-container" class="hidden border border-borderDark bg-obsidian bg-tech-grid h-[540px] sm:h-[640px] relative">
           <div id="pdp-canvas-holder" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
           <div class="absolute top-4 left-4 bg-obsidian/90 border border-borderDark p-3 font-mono text-[11px] space-y-1">
-            <div class="text-acid">3D STUDIO RIG ACTIVE</div>
-            <div class="text-concrete">DRAG TO ORBIT // SCROLL TO ZOOM</div>
+            <div data-i18n="pdp_3d_active" class="text-acid">3D STUDIO RIG ACTIVE</div>
+            <div data-i18n="pdp_3d_hint" class="text-concrete">DRAG TO ORBIT // SCROLL TO ZOOM</div>
           </div>
           <div class="absolute bottom-4 left-4 right-4 flex flex-wrap justify-between items-center gap-2 bg-obsidian/90 border border-borderDark p-3">
             <div class="flex items-center space-x-2">
-              <span class="font-mono text-[10px] text-concrete">LIGHTING RIG:</span>
-              <button onclick="setPDPLighting('studio')" class="px-2.5 py-1 font-mono text-[10px] border border-borderDark hover:border-acid">STUDIO</button>
-              <button onclick="setPDPLighting('acid')" class="px-2.5 py-1 font-mono text-[10px] border border-borderDark hover:border-acid text-acid">ACID NIGHT</button>
-              <button onclick="setPDPLighting('contrast')" class="px-2.5 py-1 font-mono text-[10px] border border-borderDark hover:border-acid">HIGH CONTRAST</button>
+              <span data-i18n="pdp_lighting_label" class="font-mono text-[10px] text-concrete">LIGHTING RIG:</span>
+              <button onclick="setPDPLighting('studio')" data-i18n="pdp_light_studio" class="px-2.5 py-1 font-mono text-[10px] border border-borderDark hover:border-acid">STUDIO</button>
+              <button onclick="setPDPLighting('acid')" data-i18n="pdp_light_acid" class="px-2.5 py-1 font-mono text-[10px] border border-borderDark hover:border-acid text-acid">ACID NIGHT</button>
+              <button onclick="setPDPLighting('contrast')" data-i18n="pdp_light_contrast" class="px-2.5 py-1 font-mono text-[10px] border border-borderDark hover:border-acid">HIGH CONTRAST</button>
             </div>
-            <button onclick="togglePDPWireframe()" class="px-3 py-1 font-mono text-[10px] border border-acid text-acid uppercase">
+            <button onclick="togglePDPWireframe()" data-i18n="pdp_toggle_wireframe" class="px-3 py-1 font-mono text-[10px] border border-acid text-acid uppercase">
               TOGGLE WIREFRAME
             </button>
           </div>
@@ -903,7 +916,7 @@
           <h1 id="pdp-title" class="font-display font-extrabold text-3xl sm:text-4xl uppercase tracking-tightest">VORTEX 3L GORE SHELL JACKET</h1>
           <div class="flex items-baseline space-x-4">
             <span id="pdp-price" class="font-mono text-2xl text-alabaster font-bold">$890.00</span>
-            <span class="font-mono text-xs text-concrete">TAX & DUTIES INCLUDED</span>
+            <span data-i18n="pdp_tax_note" class="font-mono text-xs text-concrete">TAX & DUTIES INCLUDED</span>
           </div>
         </div>
 
@@ -911,19 +924,19 @@
 
         <!-- Color Selector -->
         <div class="space-y-3">
-          <span class="font-mono text-xs uppercase tracking-widest text-concrete block">COLORWAY: <strong id="pdp-selected-color" class="text-alabaster">OBSIDIAN</strong></span>
+          <span class="font-mono text-xs uppercase tracking-widest text-concrete block"><span data-i18n="pdp_colorway_label">COLORWAY:</span> <strong id="pdp-selected-color" class="text-alabaster">OBSIDIAN</strong></span>
           <div id="pdp-color-swatches" class="flex items-center space-x-3"></div>
         </div>
 
         <!-- Size Selector + AI Size Recommendation Trigger -->
         <div class="space-y-3">
           <div class="flex items-center justify-between font-mono text-xs">
-            <span class="text-concrete uppercase tracking-widest">SELECT SIZE: <strong id="pdp-selected-size" class="text-alabaster">L</strong></span>
+            <span class="text-concrete uppercase tracking-widest"><span data-i18n="pdp_size_label">SELECT SIZE:</span> <strong id="pdp-selected-size" class="text-alabaster">L</strong></span>
             <div class="flex items-center space-x-4">
               <button onclick="toggleAISizeCalculator()" class="text-acid hover:underline flex items-center gap-1">
-                <span>[AI FIT CALCULATOR]</span>
+                <span data-i18n="pdp_ai_fit_btn">[AI FIT CALCULATOR]</span>
               </button>
-              <button onclick="openModal('sizeGuideModal')" class="text-silver hover:underline">SIZE GUIDE</button>
+              <button onclick="openModal('sizeGuideModal')" data-i18n="pdp_size_guide_btn" class="text-silver hover:underline">SIZE GUIDE</button>
             </div>
           </div>
 
@@ -932,20 +945,20 @@
           <!-- Interactive AI Size Recommendation Box -->
           <div id="ai-size-box" class="hidden bg-charcoal border border-acid/50 p-4 space-y-4 mt-3">
             <div class="flex justify-between items-center font-mono text-xs">
-              <span class="text-acid font-bold">BIOMETRIC SIZE CALCULATOR</span>
+              <span data-i18n="pdp_ai_title" class="text-acid font-bold">BIOMETRIC SIZE CALCULATOR</span>
               <button onclick="toggleAISizeCalculator()" class="text-concrete hover:text-alabaster">✕</button>
             </div>
             <div class="grid grid-cols-3 gap-3 font-mono text-xs">
               <div>
-                <label class="text-[10px] text-concrete block mb-1">HEIGHT (CM)</label>
+                <label data-i18n="pdp_ai_height" class="text-[10px] text-concrete block mb-1">HEIGHT (CM)</label>
                 <input type="number" id="ai-height" value="180" min="145" max="215" class="w-full bg-obsidian border border-borderDark p-2 text-alabaster" />
               </div>
               <div>
-                <label class="text-[10px] text-concrete block mb-1">WEIGHT (KG)</label>
+                <label data-i18n="pdp_ai_weight" class="text-[10px] text-concrete block mb-1">WEIGHT (KG)</label>
                 <input type="number" id="ai-weight" value="76" min="40" max="140" class="w-full bg-obsidian border border-borderDark p-2 text-alabaster" />
               </div>
               <div>
-                <label class="text-[10px] text-concrete block mb-1">FIT PREF</label>
+                <label data-i18n="pdp_ai_fit_pref" class="text-[10px] text-concrete block mb-1">FIT PREF</label>
                 <select id="ai-fit" class="w-full bg-obsidian border border-borderDark p-2 text-alabaster">
                   <option value="tailored">STRUCTURED</option>
                   <option value="standard" selected>ARCHITECTURAL</option>
@@ -953,7 +966,7 @@
                 </select>
               </div>
             </div>
-            <button onclick="calculateBiometricSize()" class="w-full py-2 bg-acid text-obsidian font-mono text-xs font-bold uppercase">
+            <button onclick="calculateBiometricSize()" data-i18n="pdp_ai_compute" class="w-full py-2 bg-acid text-obsidian font-mono text-xs font-bold uppercase">
               COMPUTE OPTIMAL SIZE
             </button>
             <div id="ai-size-result" class="hidden font-mono text-xs text-alabaster border-t border-borderDark pt-2"></div>
@@ -972,7 +985,7 @@
 
             <!-- Add to Bag -->
             <button onclick="handlePDPAddToCart()" class="flex-1 bg-alabaster text-obsidian hover:bg-acid font-mono text-xs font-bold uppercase tracking-widest py-4 px-6 transition-all flex items-center justify-center space-x-3">
-              <span>ADD TO BAG</span>
+              <span data-i18n="pdp_add_to_bag">ADD TO BAG</span>
               <span>→</span>
             </button>
 
@@ -985,10 +998,10 @@
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <button onclick="handlePDPBuyNow()" class="w-full py-3.5 bg-acid/15 border border-acid text-acid hover:bg-acid hover:text-obsidian font-mono text-xs font-bold uppercase tracking-widest transition-all">
+            <button onclick="handlePDPBuyNow()" data-i18n="pdp_buy_now" class="w-full py-3.5 bg-acid/15 border border-acid text-acid hover:bg-acid hover:text-obsidian font-mono text-xs font-bold uppercase tracking-widest transition-all">
               DIRECT CHECKOUT
             </button>
-            <button onclick="openModal('fittingRoomModal')" class="w-full py-3.5 bg-surface border border-borderDark hover:border-alabaster text-alabaster font-mono text-xs uppercase tracking-widest transition-all">
+            <button onclick="openModal('fittingRoomModal')" data-i18n="pdp_try_3d_fit" class="w-full py-3.5 bg-surface border border-borderDark hover:border-alabaster text-alabaster font-mono text-xs uppercase tracking-widest transition-all">
               PREVIEW IN 3D FIT LAB
             </button>
           </div>
@@ -998,7 +1011,7 @@
         <div class="border-t border-borderDark pt-6 space-y-3 font-mono text-xs">
           <details class="group border border-borderDark bg-charcoal p-4" open>
             <summary class="flex justify-between items-center cursor-pointer font-bold uppercase tracking-wider">
-              <span>01 // FABRIC & MATERIAL SPECIFICATIONS</span>
+              <span data-i18n="pdp_tab_fabric">01 // FABRIC & MATERIAL SPECIFICATIONS</span>
               <span class="text-acid group-open:rotate-45 transition-transform">+</span>
             </summary>
             <div id="pdp-specs-content" class="pt-3 text-concrete space-y-1.5 font-sans text-sm"></div>
@@ -1006,12 +1019,12 @@
 
           <details class="group border border-borderDark bg-charcoal p-4">
             <summary class="flex justify-between items-center cursor-pointer font-bold uppercase tracking-wider">
-              <span>02 // GLOBAL COURIER & RETURNS</span>
+              <span data-i18n="pdp_tab_shipping">02 // GLOBAL COURIER & RETURNS</span>
               <span class="text-acid group-open:rotate-45 transition-transform">+</span>
             </summary>
             <div class="pt-3 text-concrete font-sans text-sm space-y-2">
-              <p>Dispatched via DHL Express Climate Neutral within 24 hours from our London or Milan logistics hubs. Complimentary shipping on orders over $350.</p>
-              <p>14-day return window with prepaid courier collection.</p>
+              <p data-i18n="pdp_shipping_text_1">Dispatched via DHL Express Climate Neutral within 24 hours from our London or Milan logistics hubs. Complimentary shipping on orders over $350.</p>
+              <p data-i18n="pdp_shipping_text_2">14-day return window with prepaid courier collection.</p>
             </div>
           </details>
         </div>
@@ -1022,10 +1035,10 @@
     <div class="mt-24 pt-16 border-t border-borderDark">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10">
         <div>
-          <div class="font-mono text-xs text-acid uppercase tracking-widest mb-2">[SYNERGY // OUTFIT ARCHITECTURE]</div>
-          <h3 class="font-display font-extrabold text-2xl sm:text-4xl uppercase">COMPLETE THE LOOK</h3>
+          <div data-i18n="pdp_complete_look_badge" class="font-mono text-xs text-acid uppercase tracking-widest mb-2">[SYNERGY // OUTFIT ARCHITECTURE]</div>
+          <h3 data-i18n="pdp_complete_look_title" class="font-display font-extrabold text-2xl sm:text-4xl uppercase">COMPLETE THE LOOK</h3>
         </div>
-        <button onclick="bundleCompleteLook()" class="mt-4 sm:mt-0 px-6 py-3 bg-surface border border-acid text-acid hover:bg-acid hover:text-obsidian font-mono text-xs font-bold uppercase tracking-widest transition-all">
+        <button onclick="bundleCompleteLook()" data-i18n="pdp_complete_look_btn" class="mt-4 sm:mt-0 px-6 py-3 bg-surface border border-acid text-acid hover:bg-acid hover:text-obsidian font-mono text-xs font-bold uppercase tracking-widest transition-all">
           ADD COMPLETE SYSTEM TO BAG
         </button>
       </div>
@@ -1035,18 +1048,18 @@
     <!-- VERIFIED CUSTOMER REVIEWS & FIT TELEMETRY -->
     <div class="mt-24 pt-16 border-t border-borderDark grid grid-cols-1 lg:grid-cols-12 gap-12">
       <div class="lg:col-span-4 space-y-6 bg-charcoal border border-borderDark p-6">
-        <div class="font-mono text-xs text-acid uppercase">[CLIENT FIELD REPORTS]</div>
+        <div data-i18n="pdp_reviews_badge" class="font-mono text-xs text-acid uppercase">[CLIENT FIELD REPORTS]</div>
         <div class="flex items-baseline space-x-4">
           <span class="font-display font-extrabold text-5xl">4.9</span>
-          <span class="font-mono text-xs text-concrete">/ 5.0 VERIFIED RATING</span>
+          <span data-i18n="pdp_verified_score" class="font-mono text-xs text-concrete">/ 5.0 VERIFIED RATING</span>
         </div>
 
         <!-- Fit Spectrum Bar -->
         <div class="space-y-2 pt-2 font-mono text-xs">
           <div class="flex justify-between text-concrete text-[10px]">
-            <span>RUNS SMALL</span>
-            <span class="text-acid">TRUE ARCHITECTURAL FIT</span>
-            <span>RUNS LARGE</span>
+            <span data-i18n="pdp_runs_small">RUNS SMALL</span>
+            <span data-i18n="pdp_true_fit" class="text-acid">TRUE ARCHITECTURAL FIT</span>
+            <span data-i18n="pdp_runs_large">RUNS LARGE</span>
           </div>
           <div class="w-full h-2 bg-obsidian border border-borderDark relative">
             <div class="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-full bg-acid"></div>
@@ -1055,16 +1068,16 @@
 
         <!-- Submit New Field Review Form -->
         <form onsubmit="submitProductReview(event)" class="space-y-3 pt-4 border-t border-borderDark font-mono text-xs">
-          <div class="text-alabaster font-bold uppercase">LOG FIELD REVIEW</div>
-          <input type="text" id="rev-name" required placeholder="OPERATIVE NAME / INITIALS" class="w-full bg-obsidian border border-borderDark p-2.5 text-alabaster" />
+          <div data-i18n="pdp_log_review" class="text-alabaster font-bold uppercase">LOG FIELD REVIEW</div>
+          <input type="text" id="rev-name" required data-i18n-placeholder="pdp_review_name_placeholder" placeholder="OPERATIVE NAME / INITIALS" class="w-full bg-obsidian border border-borderDark p-2.5 text-alabaster" />
           <select id="rev-size" class="w-full bg-obsidian border border-borderDark p-2.5 text-alabaster">
             <option value="S">SIZE ACQUIRED: S</option>
             <option value="M">SIZE ACQUIRED: M</option>
             <option value="L" selected>SIZE ACQUIRED: L</option>
             <option value="XL">SIZE ACQUIRED: XL</option>
           </select>
-          <textarea id="rev-text" required rows="3" placeholder="REPORT ON FABRIC DRAPE, WEATHER RESISTANCE & FIT..." class="w-full bg-obsidian border border-borderDark p-2.5 text-alabaster"></textarea>
-          <button type="submit" class="w-full py-3 bg-alabaster text-obsidian hover:bg-acid font-bold uppercase">SUBMIT REPORT</button>
+          <textarea id="rev-text" required rows="3" data-i18n-placeholder="pdp_review_text_placeholder" placeholder="REPORT ON FABRIC DRAPE, WEATHER RESISTANCE & FIT..." class="w-full bg-obsidian border border-borderDark p-2.5 text-alabaster"></textarea>
+          <button type="submit" data-i18n="pdp_submit_review_btn" class="w-full py-3 bg-alabaster text-obsidian hover:bg-acid font-bold uppercase">SUBMIT REPORT</button>
         </form>
       </div>
 
@@ -1079,14 +1092,14 @@
   <!-- ===================================================================== -->
   <section id="view-checkout" class="hidden min-h-screen py-12 px-4 sm:px-8 max-w-[1400px] mx-auto">
     <div class="flex items-center justify-between pb-8 mb-8 border-b border-borderDark font-mono text-xs">
-      <button onclick="navigateTo('home')" class="text-concrete hover:text-acid">← RETURN TO STOREFRONT</button>
-      <span class="text-acid">[ENCRYPTED DISPATCH TERMINAL // TLS 1.3]</span>
+      <button onclick="navigateTo('home')" class="text-concrete hover:text-acid" data-i18n="chk_return">← RETURN TO STOREFRONT</button>
+      <span class="text-acid" data-i18n="chk_banner">[ENCRYPTED DISPATCH TERMINAL // TLS 1.3]</span>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
       <!-- Left 7 Cols: Customer, Shipping & Live Payment Configuration -->
       <div class="lg:col-span-7 space-y-8">
-        <h1 class="font-display font-extrabold text-3xl sm:text-4xl uppercase tracking-tightest">DISPATCH & PAYMENT PROTOCOL</h1>
+        <h1 data-i18n="chk_title" class="font-display font-extrabold text-3xl sm:text-4xl uppercase tracking-tightest">DISPATCH & PAYMENT PROTOCOL</h1>
 
         <form id="checkout-form" onsubmit="handleCheckoutValidation(event)" class="space-y-8">
           <!-- Step 1: Operative Contact -->
@@ -1743,7 +1756,7 @@
       <div class="p-6 border-b border-borderDark flex items-center justify-between font-mono">
         <div class="flex items-center space-x-2">
           <span class="w-2 h-2 bg-acid"></span>
-          <span class="text-sm font-bold uppercase tracking-widest">SHOPPING BAG</span>
+          <span data-i18n="cart_title" class="text-sm font-bold uppercase tracking-widest">SHOPPING BAG</span>
           <span id="drawer-cart-count" class="text-xs text-concrete">[0]</span>
         </div>
         <button onclick="toggleDrawer('cartDrawer')" class="text-concrete hover:text-alabaster text-sm">CLOSE [ESC]</button>
@@ -1768,11 +1781,11 @@
             <span id="cart-shipping">$25.00</span>
           </div>
           <div class="flex justify-between text-sm font-bold text-alabaster pt-2 border-t border-borderDark">
-            <span>SUBTOTAL</span>
+            <span data-i18n="cart_subtotal">SUBTOTAL</span>
             <span id="cart-subtotal" class="text-acid">$0.00</span>
           </div>
         </div>
-        <button onclick="proceedToCheckout()" class="w-full py-4 bg-alabaster text-obsidian hover:bg-acid font-mono text-xs font-bold uppercase tracking-widest transition-all">
+        <button onclick="proceedToCheckout()" data-i18n="cart_checkout_btn" class="w-full py-4 bg-alabaster text-obsidian hover:bg-acid font-mono text-xs font-bold uppercase tracking-widest transition-all">
           PROCEED TO DISPATCH CHECKOUT →
         </button>
       </div>
@@ -1784,7 +1797,7 @@
     <div onclick="toggleDrawer('wishlistDrawer')" class="absolute inset-0 bg-obsidian/80 backdrop-blur-sm"></div>
     <div class="absolute top-0 right-0 bottom-0 w-full max-w-md bg-charcoal border-l border-borderDark flex flex-col justify-between z-10">
       <div class="p-6 border-b border-borderDark flex items-center justify-between font-mono">
-        <span class="text-sm font-bold uppercase tracking-widest">SAVED ARCHIVE SPECIMENS</span>
+        <span data-i18n="wishlist_title" class="text-sm font-bold uppercase tracking-widest">SAVED ARCHIVE SPECIMENS</span>
         <button onclick="toggleDrawer('wishlistDrawer')" class="text-concrete hover:text-alabaster text-xs">CLOSE [ESC]</button>
       </div>
       <div id="wishlist-items-container" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
