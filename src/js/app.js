@@ -76,7 +76,7 @@ let showcaseScene, showcaseCamera, showcaseRenderer, showcaseGarmentGroup;
 let showcaseAutoRotate = true, showcaseWireframe = false;
 let currentShowcaseProduct = null, currentShowcaseColorIndex = 0, currentShowcaseSize = 'L';
 
-let pdpScene, pdpCamera, pdpRenderer, pdpGarmentGroup;
+let pdpScene, pdpCamera, pdpRenderer, pdpGarmentGroup, pdpLightKey, pdpLightAcid;
 let pdpWireframe = false;
 let currentPDPProduct = null, currentPDPColorIndex = 0, currentPDPSize = 'L', currentPDPQty = 1;
 
@@ -792,12 +792,16 @@ function renderBestSellers() {
 // ----------------------------------------------------------------------------
 function openProductPDP(productId) {
   playHapticClick();
-  const p = catalog.find(item => item.id === productId);
-  if (!p) return;
+  const p = catalog.find(item => item.id === productId || item.sku === productId || String(item.id) === String(productId));
+  if (!p) {
+    console.warn('[PDP] Product not found in catalog for id:', productId);
+    return;
+  }
 
   currentPDPProduct = p;
   currentPDPColorIndex = 0;
-  currentPDPSize = p.sizes.includes('L') ? 'L' : p.sizes[0];
+  const sizes = Array.isArray(p.sizes) && p.sizes.length > 0 ? p.sizes : ['S', 'M', 'L', 'XL'];
+  currentPDPSize = sizes.includes('L') ? 'L' : sizes[0];
   currentPDPQty = 1;
 
   if (!recentlyViewed.includes(p.id)) {
@@ -807,65 +811,125 @@ function openProductPDP(productId) {
     renderRecentlyViewed();
   }
 
-  renderPDP(productId);
+  renderPDP(p.id);
   navigateTo('pdp');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderPDP(productId) {
-  const p = currentPDPProduct;
+  const p = currentPDPProduct || catalog.find(item => item.id === productId || String(item.id) === String(productId));
   if (!p) return;
+  currentPDPProduct = p;
 
+  const colors = Array.isArray(p.colors) && p.colors.length > 0 ? p.colors : [{ name: 'Obsidian', hex: '#141414' }];
+  const activeColor = colors[currentPDPColorIndex] || colors[0];
+  const sizes = Array.isArray(p.sizes) && p.sizes.length > 0 ? p.sizes : ['S', 'M', 'L', 'XL'];
+  if (!sizes.includes(currentPDPSize)) currentPDPSize = sizes[0];
+
+  const variantStock = getVariantStock(p, activeColor.name, currentPDPSize);
   const effPrice = getEffectivePrice(p);
   const hasSale = effPrice < Number(p.price);
 
-  document.getElementById('pdp-sku').textContent = p.sku;
-  document.getElementById('pdp-title').textContent = p.title;
-  document.getElementById('pdp-price').innerHTML = hasSale 
-    ? `<span class="text-acid font-bold">${formatPrice(effPrice)}</span> <span class="text-concrete line-through text-base ml-2">${formatPrice(p.price)}</span>`
-    : `<span>${formatPrice(p.price)}</span>`;
-  document.getElementById('pdp-desc').textContent = p.description;
+  const bCat = document.getElementById('pdp-breadcrumb-cat');
+  if (bCat) bCat.textContent = (p.category || 'ARCHIVE').toUpperCase();
 
-  document.getElementById('pdp-spec-gsm').textContent = p.gsm;
-  document.getElementById('pdp-spec-water').textContent = p.waterproof;
-  document.getElementById('pdp-spec-seam').textContent = p.seam;
+  const bTitle = document.getElementById('pdp-breadcrumb-title');
+  if (bTitle) bTitle.textContent = p.title || '';
 
-  document.getElementById('pdp-specs-list').innerHTML = (p.specs || []).map(s => `
-    <li class="flex items-start space-x-2 text-concrete">
-      <span class="text-acid mt-1">▸</span>
-      <span>${s}</span>
-    </li>
-  `).join('');
+  const skuEl = document.getElementById('pdp-sku');
+  if (skuEl) skuEl.textContent = `SKU: ${p.sku || ''} // ${p.gsm || '3L GORE-SHELL'}`;
 
-  setPDPMainImage(p.images[0]);
+  const stockBadge = document.getElementById('pdp-stock-badge');
+  if (stockBadge) {
+    if (variantStock > 0) {
+      stockBadge.textContent = `VARIANT STOCK [${activeColor.name.toUpperCase()} / ${currentPDPSize}]: ${variantStock} UNITS READY`;
+      stockBadge.className = 'text-acid bg-acid/10 border border-acid/30 px-2 py-0.5';
+    } else {
+      stockBadge.textContent = `VARIANT [${activeColor.name.toUpperCase()} / ${currentPDPSize}] EXHAUSTED — SELECT ANOTHER SIZE`;
+      stockBadge.className = 'text-red-400 bg-red-400/10 border border-red-400/30 px-2 py-0.5';
+    }
+  }
+
+  const titleEl = document.getElementById('pdp-title');
+  if (titleEl) titleEl.textContent = p.title || '';
+
+  const priceEl = document.getElementById('pdp-price');
+  if (priceEl) {
+    priceEl.innerHTML = hasSale 
+      ? `<span class="text-acid font-bold">${formatPrice(effPrice)}</span> <span class="text-concrete line-through text-base ml-2">${formatPrice(p.price)}</span>`
+      : `<span>${formatPrice(p.price)}</span>`;
+  }
+
+  const descEl = document.getElementById('pdp-description');
+  if (descEl) descEl.textContent = p.description || '';
+
+  const qtyEl = document.getElementById('pdp-qty');
+  if (qtyEl) qtyEl.textContent = currentPDPQty;
+
+  const images = Array.isArray(p.images) && p.images.length > 0 ? p.images : ['https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=1000&q=80'];
+  setPDPMainImage(images[0]);
+
   const thumbs = document.getElementById('pdp-thumbnails');
-  thumbs.innerHTML = p.images.map((img, idx) => `
-    <button onclick="setPDPMainImage('${img}')" class="w-16 h-20 border border-borderDark hover:border-acid overflow-hidden shrink-0">
-      <img src="${img}" class="w-full h-full object-cover" />
-    </button>
-  `).join('');
-
-  // Render swatches
-  const colorContainer = document.getElementById('pdp-color-swatches');
-  colorContainer.innerHTML = p.colors.map((c, idx) => `
-    <button onclick="selectPDPColor(${idx})" class="w-10 h-10 border-2 transition-transform ${idx === currentPDPColorIndex ? 'border-acid scale-110' : 'border-borderDark'}" style="background-color: ${c.hex}" title="${c.name}"></button>
-  `).join('');
-  document.getElementById('pdp-color-name').textContent = p.colors[currentPDPColorIndex]?.name.toUpperCase() || '';
-
-  // Render sizes
-  const sizeContainer = document.getElementById('pdp-size-matrix');
-  sizeContainer.innerHTML = p.sizes.map(s => {
-    const stock = getVariantStock(p, p.colors[currentPDPColorIndex]?.name || '', s);
-    return `
-      <button onclick="selectPDPSize('${s}')" class="py-3 border text-center transition-colors relative ${s === currentPDPSize ? 'bg-alabaster text-obsidian border-alabaster font-bold' : 'bg-obsidian border-borderDark text-concrete hover:border-alabaster'}">
-        <span>${s}</span>
-        ${stock <= 3 && stock > 0 ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 bg-red-400"></span>' : ''}
+  if (thumbs) {
+    thumbs.innerHTML = images.map((imgUrl, idx) => `
+      <button onclick="setPDPMainImage('${imgUrl}')" class="border border-borderDark hover:border-acid overflow-hidden h-20 w-20 sm:w-full shrink-0">
+        <img src="${imgUrl}" class="w-full h-full object-cover" alt="Thumbnail ${idx + 1}" />
       </button>
-    `;
-  }).join('');
+    `).join('');
+  }
 
-  updatePDPStockDisplay();
+  const selColor = document.getElementById('pdp-selected-color');
+  if (selColor) selColor.textContent = activeColor.name.toUpperCase();
+
+  const colorSwatches = document.getElementById('pdp-color-swatches');
+  if (colorSwatches) {
+    colorSwatches.innerHTML = colors.map((c, idx) => `
+      <button onclick="selectPDPColor(${idx})" class="w-9 h-9 border-2 transition-all ${idx === currentPDPColorIndex ? 'border-acid scale-110' : 'border-borderDark'}" style="background:${c.hex}" title="${c.name}"></button>
+    `).join('');
+  }
+
+  const selSize = document.getElementById('pdp-selected-size');
+  if (selSize) selSize.textContent = currentPDPSize;
+
+  const sizeBtns = document.getElementById('pdp-size-buttons');
+  if (sizeBtns) {
+    sizeBtns.innerHTML = sizes.map(s => {
+      const stock = getVariantStock(p, activeColor.name, s);
+      return `
+        <button onclick="selectPDPSize('${s}')" class="py-3 border text-center transition-all relative ${s === currentPDPSize ? 'bg-alabaster text-obsidian border-alabaster font-bold' : 'bg-charcoal border-borderDark text-concrete hover:border-alabaster'}">
+          <span>${s}</span>
+          ${stock <= 3 && stock > 0 ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 bg-red-400"></span>' : ''}
+        </button>
+      `;
+    }).join('');
+  }
+
+  const specsContent = document.getElementById('pdp-specs-content');
+  if (specsContent) {
+    const specsList = Array.isArray(p.specs) && p.specs.length > 0 ? p.specs : [
+      `${p.gsm || '640 GSM'} Ballistic Weave Construction`,
+      `${p.waterproof || '28,000 MM'} Hydrostatic Resistance`,
+      `${p.seam || 'Ultrasonic Taped'} Engineered Seam Welds`,
+      'Laser-cut ventilating channels with Aquaguard YKK zippers'
+    ];
+    specsContent.innerHTML = specsList.map(spec => `
+      <div class="flex items-center space-x-2"><span class="text-acid">■</span><span>${spec}</span></div>
+    `).join('');
+  }
+
+  const compLook = document.getElementById('pdp-complete-look-grid');
+  if (compLook) {
+    const complementary = catalog.filter(item => item.id !== p.id).slice(0, 3);
+    compLook.innerHTML = complementary.map(createProductCardHTML).join('');
+  }
+
   renderPDPReviews(p.id);
+
+  // If 3D view is currently displayed, rebuild 3D viewer
+  const v3d = document.getElementById('pdp-3d-container');
+  if (v3d && !v3d.classList.contains('hidden')) {
+    initPDP3DViewer();
+  }
 }
 
 function setPDPMainImage(url) {
@@ -873,37 +937,167 @@ function setPDPMainImage(url) {
   if (img) img.src = url;
 }
 
+function handleImageZoom(e) {
+  const container = e.currentTarget;
+  const img = container.querySelector('.zoom-image');
+  if (!img) return;
+  const rect = container.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width) * 100;
+  const y = ((e.clientY - rect.top) / rect.height) * 100;
+  img.style.transformOrigin = `${x}% ${y}%`;
+  img.style.transform = 'scale(2.0)';
+}
+
+function resetImageZoom(e) {
+  const img = e.currentTarget.querySelector('.zoom-image');
+  if (img) img.style.transform = 'scale(1)';
+}
+
+function switchPDPViewMode(mode) {
+  playHapticClick();
+  const gal = document.getElementById('pdp-gallery-container');
+  const v3d = document.getElementById('pdp-3d-container');
+  const btnGal = document.getElementById('pdp-mode-gallery');
+  const btn3d = document.getElementById('pdp-mode-3d');
+
+  if (mode === '3d') {
+    if (gal) gal.classList.add('hidden');
+    if (v3d) v3d.classList.remove('hidden');
+    if (btn3d) btn3d.className = 'px-4 py-2 font-mono text-xs uppercase bg-acid text-obsidian font-bold transition-all flex items-center space-x-2';
+    if (btnGal) btnGal.className = 'px-4 py-2 font-mono text-xs uppercase bg-obsidian text-concrete border border-borderDark transition-all';
+    initPDP3DViewer();
+  } else {
+    if (v3d) v3d.classList.add('hidden');
+    if (gal) gal.classList.remove('hidden');
+    if (btnGal) btnGal.className = 'px-4 py-2 font-mono text-xs uppercase bg-acid text-obsidian font-bold transition-all';
+    if (btn3d) btn3d.className = 'px-4 py-2 font-mono text-xs uppercase bg-obsidian text-alabaster border border-borderDark hover:border-acid transition-all flex items-center space-x-2';
+  }
+}
+
+function initPDP3DViewer() {
+  const holder = document.getElementById('pdp-canvas-holder');
+  if (!holder || !currentPDPProduct) return;
+
+  if (!pdpScene) {
+    pdpScene = new THREE.Scene();
+    pdpCamera = new THREE.PerspectiveCamera(40, holder.clientWidth / holder.clientHeight, 0.1, 100);
+    pdpCamera.position.set(0, 0.2, 4.6);
+
+    pdpRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    pdpRenderer.setSize(holder.clientWidth, holder.clientHeight);
+    pdpRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    holder.innerHTML = '';
+    holder.appendChild(pdpRenderer.domElement);
+
+    const amb = new THREE.AmbientLight(0xffffff, 0.55);
+    pdpScene.add(amb);
+
+    pdpLightKey = new THREE.DirectionalLight(0xffffff, 1.4);
+    pdpLightKey.position.set(3, 5, 4);
+    pdpScene.add(pdpLightKey);
+
+    pdpLightAcid = new THREE.PointLight(0xD4FF00, 1.8, 12);
+    pdpLightAcid.position.set(-3, 2, -2);
+    pdpScene.add(pdpLightAcid);
+
+    let dragging = false, px = 0, py = 0;
+    holder.addEventListener('mousedown', (e) => { dragging = true; px = e.clientX; py = e.clientY; });
+    window.addEventListener('mouseup', () => { dragging = false; });
+    window.addEventListener('mousemove', (e) => {
+      if (dragging && pdpGarmentGroup) {
+        pdpGarmentGroup.rotation.y += (e.clientX - px) * 0.01;
+        pdpGarmentGroup.rotation.x += (e.clientY - py) * 0.006;
+        px = e.clientX;
+        py = e.clientY;
+      }
+    });
+  } else {
+    if (holder.clientWidth > 0 && holder.clientHeight > 0) {
+      pdpCamera.aspect = holder.clientWidth / holder.clientHeight;
+      pdpCamera.updateProjectionMatrix();
+      pdpRenderer.setSize(holder.clientWidth, holder.clientHeight);
+    }
+  }
+
+  if (pdpGarmentGroup) {
+    pdpScene.remove(pdpGarmentGroup);
+  }
+
+  const colorHex = currentPDPProduct.colors[currentPDPColorIndex]?.hex || '#141414';
+  pdpGarmentGroup = createProceduralGarmentMesh(currentPDPProduct.meshType || 'jacket', colorHex, pdpWireframe);
+  pdpScene.add(pdpGarmentGroup);
+}
+
+function setPDPLighting(preset) {
+  playHapticClick();
+  if (!pdpLightKey || !pdpLightAcid) return;
+  if (preset === 'acid') {
+    pdpLightAcid.intensity = 4.0;
+    pdpLightKey.intensity = 0.5;
+  } else if (preset === 'contrast') {
+    pdpLightAcid.intensity = 0.2;
+    pdpLightKey.intensity = 2.6;
+  } else {
+    pdpLightAcid.intensity = 1.8;
+    pdpLightKey.intensity = 1.4;
+  }
+}
+
+function togglePDPWireframe() {
+  playHapticClick();
+  pdpWireframe = !pdpWireframe;
+  initPDP3DViewer();
+}
+
 function selectPDPColor(idx) {
   playHapticClick();
   currentPDPColorIndex = idx;
-  renderPDP(currentPDPProduct.id);
+  if (currentPDPProduct) renderPDP(currentPDPProduct.id);
 }
 
 function selectPDPSize(s) {
   playHapticClick();
   currentPDPSize = s;
-  renderPDP(currentPDPProduct.id);
+  if (currentPDPProduct) renderPDP(currentPDPProduct.id);
 }
 
 function adjustPDPQty(delta) {
   playHapticClick();
   currentPDPQty = Math.max(1, currentPDPQty + delta);
-  document.getElementById('pdp-qty').textContent = currentPDPQty;
+  const qtyEl = document.getElementById('pdp-qty');
+  if (qtyEl) qtyEl.textContent = currentPDPQty;
 }
 
-function updatePDPStockDisplay() {
-  if (!currentPDPProduct) return;
-  const color = currentPDPProduct.colors[currentPDPColorIndex]?.name || '';
-  const avail = getVariantStock(currentPDPProduct, color, currentPDPSize);
-  const stockEl = document.getElementById('pdp-stock-indicator');
-  if (stockEl) {
-    if (avail <= 0) {
-      stockEl.innerHTML = `<span class="text-red-400 font-bold">ALL ALLOCATIONS CLAIMED (OUT OF STOCK)</span>`;
-    } else if (avail <= 4) {
-      stockEl.innerHTML = `<span class="text-amber-400 font-bold">CRITICAL INVENTORY: ${avail} REMAINING</span>`;
-    } else {
-      stockEl.innerHTML = `<span class="text-acid font-bold">AVAILABLE FOR IMMEDIATE DISPATCH (${avail} UNITS)</span>`;
-    }
+function toggleAISizeCalculator() {
+  playHapticClick();
+  const box = document.getElementById('ai-size-box');
+  if (box) box.classList.toggle('hidden');
+}
+
+function calculateBiometricSize() {
+  playHapticClick();
+  const h = parseInt(document.getElementById('ai-height')?.value) || 180;
+  const w = parseInt(document.getElementById('ai-weight')?.value) || 75;
+  const fit = document.getElementById('ai-fit')?.value || 'standard';
+
+  let rec = 'M';
+  const score = h * 0.4 + w * 0.8;
+  if (score < 120) rec = 'XS';
+  else if (score < 130) rec = 'S';
+  else if (score < 142) rec = 'M';
+  else if (score < 155) rec = 'L';
+  else rec = 'XL';
+
+  if (fit === 'oversized' && rec === 'M') rec = 'L';
+  if (fit === 'tailored' && rec === 'L') rec = 'M';
+
+  currentPDPSize = rec;
+  if (currentPDPProduct) renderPDP(currentPDPProduct.id);
+
+  const resEl = document.getElementById('ai-size-result');
+  if (resEl) {
+    resEl.classList.remove('hidden');
+    resEl.innerHTML = `OPTIMAL MATCH: <strong class="text-acid">SIZE ${rec}</strong> (98.6% PROPORTIONAL CONFIDENCE FOR ${h}CM / ${w}KG)`;
   }
 }
 
@@ -918,6 +1112,22 @@ function handlePDPBuyNow() {
   const color = currentPDPProduct.colors[currentPDPColorIndex]?.name || 'Obsidian';
   addToCart(currentPDPProduct.id, currentPDPSize, color, currentPDPQty, false);
   proceedToCheckout();
+}
+
+function handlePDPWishlist() {
+  if (currentPDPProduct) toggleWishlist(currentPDPProduct.id);
+}
+
+function bundleCompleteLook() {
+  if (!currentPDPProduct) return;
+  const comp = catalog.filter(item => item.id !== currentPDPProduct.id).slice(0, 2);
+  addToCart(currentPDPProduct.id, currentPDPSize, currentPDPProduct.colors[0]?.name || 'Obsidian', 1, false);
+  comp.forEach(item => {
+    addToCart(item.id, item.sizes[Math.min(2, item.sizes.length - 1)], item.colors[0]?.name || 'Obsidian', 1, false);
+  });
+  updateCartUI();
+  toggleDrawer('cartDrawer');
+  showToast('COMPLETE 3-PIECE ARCHITECTURAL LOOK ADDED TO BAG');
 }
 
 function renderPDPReviews(prodId) {
@@ -937,6 +1147,31 @@ function renderPDPReviews(prodId) {
       <div class="font-mono text-[10px] text-concrete pt-1">LOGGED: ${r.date}</div>
     </div>
   `).join('');
+}
+
+function submitProductReview(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  if (!currentPDPProduct) return;
+  const nameInput = document.getElementById('rev-name');
+  const sizeInput = document.getElementById('rev-size');
+  const textInput = document.getElementById('rev-text');
+  if (!nameInput || !textInput) return;
+
+  const name = nameInput.value.trim().toUpperCase() || 'ANONYMOUS OPERATIVE';
+  const size = sizeInput ? sizeInput.value : 'L';
+  const text = textInput.value.trim();
+
+  if (!productReviews[currentPDPProduct.id]) productReviews[currentPDPProduct.id] = [];
+  productReviews[currentPDPProduct.id].unshift({
+    name,
+    size,
+    date: new Date().toISOString().split('T')[0],
+    text
+  });
+
+  renderPDPReviews(currentPDPProduct.id);
+  if (e && e.target && e.target.reset) e.target.reset();
+  showToast('FIELD REPORT LOGGED TO ARCHIVE');
 }
 
 // ----------------------------------------------------------------------------
@@ -2084,17 +2319,36 @@ function closeModal(id) {
 
 function openQuickView(prodId) {
   playHapticClick();
-  const p = catalog.find(item => item.id === prodId);
+  const p = catalog.find(item => item.id === prodId || item.sku === prodId || String(item.id) === String(prodId));
   if (!p) return;
-  document.getElementById('qv-title').textContent = p.title;
-  document.getElementById('qv-sku').textContent = p.sku;
-  document.getElementById('qv-price').textContent = formatPrice(getEffectivePrice(p));
-  document.getElementById('qv-desc').textContent = p.description;
-  document.getElementById('qv-img').src = p.images[0];
-  document.getElementById('qv-add-btn').onclick = () => {
-    quickAddToCart(p.id);
-    closeModal('quickViewModal');
-  };
+  const box = document.getElementById('quick-view-content');
+  if (!box) return;
+
+  const effPrice = getEffectivePrice(p);
+  const hasSale = effPrice < Number(p.price);
+
+  box.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-2">
+      <img src="${p.images[0]}" class="w-full h-96 object-cover" alt="${p.title}" />
+      <div class="p-6 flex flex-col justify-between font-mono text-xs space-y-4">
+        <div class="space-y-2">
+          <div class="flex justify-between text-concrete">
+            <span>${p.sku}</span>
+            <button onclick="closeModal('quickViewModal')" class="hover:text-acid">CLOSE [✕]</button>
+          </div>
+          <h3 class="font-display font-bold text-2xl uppercase text-alabaster">${p.title}</h3>
+          <div class="text-lg text-acid font-bold">
+            ${hasSale ? `${formatPrice(effPrice)} <span class="text-concrete line-through text-xs ml-2">${formatPrice(p.price)}</span>` : formatPrice(p.price)}
+          </div>
+          <p class="font-sans text-concrete text-sm leading-relaxed">${p.description}</p>
+        </div>
+        <div class="space-y-2">
+          <button onclick="closeModal('quickViewModal'); quickAddToCart('${p.id}')" class="w-full py-3.5 bg-alabaster text-obsidian hover:bg-acid font-bold uppercase">QUICK ADD TO BAG</button>
+          <button onclick="closeModal('quickViewModal'); openProductPDP('${p.id}')" class="w-full py-3 border border-borderDark hover:border-alabaster text-alabaster uppercase">OPEN FULL 360° DOSSIER →</button>
+        </div>
+      </div>
+    </div>
+  `;
   openModal('quickViewModal');
 }
 
@@ -2210,12 +2464,24 @@ window.toggleDrawer = toggleDrawer;
 window.openModal = openModal;
 window.closeModal = closeModal;
 window.openProductPDP = openProductPDP;
+window.renderPDP = renderPDP;
 window.setPDPMainImage = setPDPMainImage;
+window.handleImageZoom = handleImageZoom;
+window.resetImageZoom = resetImageZoom;
+window.switchPDPViewMode = switchPDPViewMode;
+window.initPDP3DViewer = initPDP3DViewer;
+window.setPDPLighting = setPDPLighting;
+window.togglePDPWireframe = togglePDPWireframe;
 window.selectPDPColor = selectPDPColor;
 window.selectPDPSize = selectPDPSize;
 window.adjustPDPQty = adjustPDPQty;
+window.toggleAISizeCalculator = toggleAISizeCalculator;
+window.calculateBiometricSize = calculateBiometricSize;
 window.handlePDPAddToCart = handlePDPAddToCart;
 window.handlePDPBuyNow = handlePDPBuyNow;
+window.handlePDPWishlist = handlePDPWishlist;
+window.bundleCompleteLook = bundleCompleteLook;
+window.submitProductReview = submitProductReview;
 window.addToCart = addToCart;
 window.quickAddToCart = quickAddToCart;
 window.removeFromCart = removeFromCart;
