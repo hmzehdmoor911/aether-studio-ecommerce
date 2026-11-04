@@ -1,0 +1,18 @@
+{
+  "name": "aether-studio-ecommerce",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AETHER // STUDIO — Full-Stack Technical Luxury E-Commerce with Supabase, Three.js 3D & Realtime Orders",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.48.1"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0"
+  }
+}
