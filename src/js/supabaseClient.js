@@ -11,6 +11,10 @@ let isConfigured = false;
 const DEMO_ADMIN_EMAIL = 'admin@aether-studio.io';
 const DEMO_ADMIN_PASS = 'AETHER-ARCHIVE-04';
 
+// Live Project Defaults (DARZA)
+const DEFAULT_URL = 'https://lviizznsmprmgafzpqmw.supabase.co';
+const DEFAULT_KEY = 'sb_publishable_VDO5wgiIXEQ0PqnEi6rStA_EbChqjwP';
+
 export function getStoredCredentials() {
   const envUrl = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_SUPABASE_URL : '';
   const envKey = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.VITE_SUPABASE_ANON_KEY : '';
@@ -18,8 +22,8 @@ export function getStoredCredentials() {
   const localUrl = localStorage.getItem('aether_sb_url');
   const localKey = localStorage.getItem('aether_sb_key');
 
-  const url = (localUrl || envUrl || '').trim();
-  const key = (localKey || envKey || '').trim();
+  const url = (localUrl || envUrl || DEFAULT_URL).trim();
+  const key = (localKey || envKey || DEFAULT_KEY).trim();
 
   return { url, key, isCustom: Boolean(localUrl) };
 }
