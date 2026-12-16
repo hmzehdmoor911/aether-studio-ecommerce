@@ -592,12 +592,12 @@ function renderShowcaseSelector() {
   listEl.innerHTML = pub.slice(0, 5).map((p) => {
     const active = currentShowcaseProduct && currentShowcaseProduct.id === p.id;
     return `
-      <button onclick="selectShowcaseProduct('${p.id}')" class="w-full text-left p-3 border transition-all flex items-center justify-between font-mono text-xs ${active ? 'border-acid bg-obsidian text-alabaster' : 'border-borderDark bg-surface/50 text-concrete hover:text-alabaster'}">
+      <button onclick="selectShowcaseProduct('${p.id}')" class="w-full text-left p-2 sm:p-3 border transition-all flex items-center justify-between font-mono ${active ? 'border-acid bg-obsidian text-alabaster' : 'border-borderDark bg-surface/50 text-concrete hover:text-alabaster'}">
         <div class="truncate pr-2">
-          <div class="text-[10px] ${active ? 'text-acid' : 'text-concrete'}">${p.sku}</div>
-          <div class="font-bold truncate">${p.title}</div>
+          <div class="text-[9px] sm:text-[10px] ${active ? 'text-acid' : 'text-concrete'}">${p.sku}</div>
+          <div class="font-bold truncate text-[11px] sm:text-xs">${p.title}</div>
         </div>
-        <span class="font-mono">${formatPrice(getEffectivePrice(p))}</span>
+        <span class="font-mono text-[11px] sm:text-xs shrink-0">${formatPrice(getEffectivePrice(p))}</span>
       </button>
     `;
   }).join('');
@@ -697,43 +697,42 @@ function createProductCardHTML(p) {
         <img src="${p.images[0]}" alt="${p.title}" class="product-card-img product-card-img-primary absolute inset-0 w-full h-full object-cover" loading="lazy" />
         <img src="${secondaryImg}" alt="${p.title} alternate" class="product-card-img product-card-img-secondary absolute inset-0 w-full h-full object-cover opacity-0" loading="lazy" />
 
-        <div class="absolute top-3 ${isAr ? 'right-3' : 'left-3'} flex flex-col gap-1 font-mono text-[9px] uppercase z-10">
-          ${p.isNew ? `<span class="bg-acid text-obsidian px-2 py-0.5 font-bold">${isAr ? 'أرشيف 04 جديد' : 'ARCHIVE 04 NEW'}</span>` : ''}
-          ${hasSale ? `<span class="bg-red-500 text-alabaster px-2 py-0.5 font-bold">${isAr ? 'عرض خاص' : 'REDUCED ALLOCATION'}</span>` : ''}
-          ${p.isBestSeller ? `<span class="bg-obsidian/90 border border-borderDark text-silver px-2 py-0.5">${isAr ? 'الأكثر طلباً' : 'BEST SELLER'}</span>` : ''}
-          ${p.originType === 'CLOUD POSTGRES' ? `<span class="bg-obsidian/90 border border-acid text-acid px-2 py-0.5">${isAr ? 'سحابي حي' : 'CLOUD LIVE'}</span>` : ''}
+        <div class="absolute top-2 sm:top-3 ${isAr ? 'right-2 sm:right-3' : 'left-2 sm:left-3'} flex flex-col gap-1 font-mono text-[8px] sm:text-[9px] uppercase z-10">
+          ${p.isNew ? `<span class="bg-acid text-obsidian px-1.5 sm:px-2 py-0.5 font-bold">${isAr ? 'جديد' : 'NEW'}</span>` : ''}
+          ${hasSale ? `<span class="bg-red-500 text-alabaster px-1.5 sm:px-2 py-0.5 font-bold">${isAr ? 'خصم' : 'SALE'}</span>` : ''}
+          ${p.isBestSeller ? `<span class="bg-obsidian/90 border border-borderDark text-silver px-1.5 sm:px-2 py-0.5 hidden sm:inline">${isAr ? 'الأكثر طلباً' : 'BEST SELLER'}</span>` : ''}
         </div>
 
-        <button onclick="event.stopPropagation(); toggleWishlist('${p.id}')" class="absolute top-3 ${isAr ? 'left-3' : 'right-3'} w-8 h-8 bg-obsidian/80 backdrop-blur-sm border border-borderDark flex items-center justify-center text-xs transition-colors hover:border-acid z-10">
+        <button onclick="event.stopPropagation(); toggleWishlist('${p.id}')" class="absolute top-2 sm:top-3 ${isAr ? 'left-2 sm:left-3' : 'right-2 sm:right-3'} w-7 h-7 sm:w-8 sm:h-8 bg-obsidian/80 backdrop-blur-sm border border-borderDark flex items-center justify-center text-xs transition-colors hover:border-acid z-10">
           <span class="${inWish ? 'text-acid' : 'text-concrete hover:text-alabaster'}">★</span>
         </button>
 
-        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity z-10">
+        <div class="hidden md:flex absolute bottom-3 left-3 right-3 items-center justify-between text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity z-10">
           <span class="bg-obsidian/90 px-2 py-1 border border-borderDark text-concrete">${p.gsm}</span>
           <button onclick="event.stopPropagation(); openQuickView('${p.id}')" class="bg-alabaster text-obsidian px-3 py-1 font-bold uppercase hover:bg-acid">${quickScanLabel}</button>
         </div>
       </div>
 
-      <div class="p-4 sm:p-5 flex flex-col justify-between flex-grow space-y-3 font-mono">
-        <div class="space-y-1">
-          <div class="text-[10px] text-concrete uppercase tracking-widest">${p.gender} // ${p.category}</div>
-          <h3 onclick="openProductPDP('${p.id}')" class="font-sans font-bold text-sm sm:text-base text-alabaster uppercase line-clamp-1 cursor-pointer hover:text-acid">${p.title}</h3>
-          <div class="text-[11px] text-concrete">${p.sku}</div>
+      <div class="p-2.5 sm:p-5 flex flex-col justify-between flex-grow space-y-2 sm:space-y-3 font-mono">
+        <div class="space-y-0.5 sm:space-y-1">
+          <div class="text-[9px] sm:text-[10px] text-concrete uppercase tracking-widest truncate">${p.gender} // ${p.category}</div>
+          <h3 onclick="openProductPDP('${p.id}')" class="font-sans font-bold text-xs sm:text-base text-alabaster uppercase line-clamp-1 cursor-pointer hover:text-acid">${p.title}</h3>
+          <div class="text-[10px] sm:text-[11px] text-concrete font-mono truncate">${p.sku}</div>
         </div>
 
-        <div class="pt-2 border-t border-borderDark flex items-center justify-between">
+        <div class="pt-2 border-t border-borderDark flex items-center justify-between gap-1">
           <div>
             ${hasSale ? `
-              <div class="flex items-baseline space-x-2">
-                <span class="text-acid font-bold text-sm">${formatPrice(effectivePrice)}</span>
-                <span class="text-concrete line-through text-xs">${formatPrice(p.price)}</span>
+              <div class="flex items-baseline space-x-1 sm:space-x-2">
+                <span class="text-acid font-bold text-xs sm:text-sm">${formatPrice(effectivePrice)}</span>
+                <span class="text-concrete line-through text-[10px] sm:text-xs">${formatPrice(p.price)}</span>
               </div>
             ` : `
-              <span class="text-alabaster font-bold text-sm">${formatPrice(p.price)}</span>
+              <span class="text-alabaster font-bold text-xs sm:text-sm">${formatPrice(p.price)}</span>
             `}
           </div>
 
-          <button onclick="quickAddToCart('${p.id}')" ${outOfStock ? 'disabled' : ''} class="px-3 py-1.5 border text-xs font-bold uppercase transition-colors ${outOfStock ? 'border-borderDark text-concrete cursor-not-allowed' : 'border-acid bg-acid text-obsidian hover:bg-alabaster'}">
+          <button onclick="quickAddToCart('${p.id}')" ${outOfStock ? 'disabled' : ''} class="px-2 py-1 sm:px-3 sm:py-1.5 border text-[10px] sm:text-xs font-bold uppercase transition-colors whitespace-nowrap ${outOfStock ? 'border-borderDark text-concrete cursor-not-allowed' : 'border-acid bg-acid text-obsidian hover:bg-alabaster'}">
             ${allocateLabel}
           </button>
         </div>
@@ -780,7 +779,7 @@ function filterAndScroll(filter) {
 }
 
 function renderCategories() {
-  const grid = document.getElementById('categories-grid');
+  const grid = document.getElementById('category-grid') || document.getElementById('categories-grid');
   if (!grid) return;
 
   const isAr = getLanguage() === 'ar';
@@ -796,13 +795,13 @@ function renderCategories() {
     }
 
     return `
-      <div onclick="filterAndScroll('${c.name}')" class="group relative aspect-[4/5] overflow-hidden border border-borderDark bg-obsidian cursor-pointer">
+      <div onclick="filterAndScroll('${c.name}')" class="group relative aspect-[3/4] sm:aspect-[4/5] overflow-hidden border border-borderDark bg-obsidian cursor-pointer">
         <img src="${c.img}" alt="${title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
         <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent"></div>
-        <div class="absolute bottom-4 left-4 right-4 font-mono">
-          <div class="text-[10px] text-acid font-bold tracking-widest uppercase">${sub}</div>
-          <div class="font-display font-extrabold text-xl text-alabaster uppercase">${title}</div>
-          <div class="text-[10px] text-concrete mt-1">${c.count}</div>
+        <div class="absolute bottom-2.5 sm:bottom-4 left-2.5 sm:left-4 right-2.5 sm:right-4 font-mono">
+          <div class="text-[8px] sm:text-[10px] text-acid font-bold tracking-widest uppercase">${sub}</div>
+          <div class="font-display font-extrabold text-sm sm:text-xl text-alabaster uppercase">${title}</div>
+          <div class="text-[9px] sm:text-[10px] text-concrete mt-0.5 sm:mt-1">${c.count}</div>
         </div>
       </div>
     `;
@@ -1784,12 +1783,15 @@ function renderAdminProductsTable() {
   const q = (document.getElementById('adm-prod-search')?.value || '').trim().toLowerCase();
   const catFilter = document.getElementById('adm-prod-cat-filter')?.value || 'ALL';
   const statusFilter = document.getElementById('adm-prod-status-filter')?.value || 'ALL';
+  const originFilter = document.getElementById('adm-prod-origin-filter')?.value || 'ALL';
 
   const filtered = catalog.filter(p => {
     if (q && !p.title.toLowerCase().includes(q) && !p.sku.toLowerCase().includes(q)) return false;
     if (catFilter !== 'ALL' && p.category !== catFilter) return false;
     if (statusFilter === 'PUBLISHED' && p.published === false) return false;
     if (statusFilter === 'UNPUBLISHED' && p.published !== false) return false;
+    if (originFilter === 'MERCHANT CUSTOM' && p.originType === 'DEMO SEED') return false;
+    if (originFilter === 'DEMO SEED' && p.originType !== 'DEMO SEED') return false;
     return true;
   });
 
@@ -1798,10 +1800,10 @@ function renderAdminProductsTable() {
     return `
       <tr class="hover:bg-obsidian/60">
         <td class="py-3.5 px-4 flex items-center space-x-3">
-          <img src="${p.images[0]}" class="w-12 h-14 object-cover border border-borderDark shrink-0" />
+          <img src="${(p.images && p.images[0]) || 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1000&q=85'}" class="w-12 h-14 object-cover border border-borderDark shrink-0" />
           <div>
             <div class="font-bold text-alabaster">${p.title}</div>
-            <div class="text-[10px] text-concrete">${p.sku} // ${p.images.length} IMAGES</div>
+            <div class="text-[10px] text-concrete">${p.sku} // ${(p.images || []).length} IMAGES</div>
           </div>
         </td>
         <td class="py-3.5 px-3">
@@ -1832,7 +1834,7 @@ function renderAdminProductsTable() {
 
 function toggleProductPublish(productId) {
   playHapticClick();
-  const p = catalog.find(item => item.id === productId);
+  const p = catalog.find(item => String(item.id) === String(productId) || item.sku === productId);
   if (!p) return;
   p.published = p.published === false;
   saveLocalState();
@@ -1847,33 +1849,49 @@ function openProductEditorModal(productId = null) {
   const modal = document.getElementById('productEditorModal');
   if (!modal) return;
 
-  const titleEl = document.getElementById('editor-modal-title');
-  const p = productId ? catalog.find(item => item.id === productId) : null;
+  const titleEl = document.getElementById('editor-modal-title') || document.getElementById('prod-editor-heading');
+  const p = productId ? catalog.find(item => String(item.id) === String(productId) || item.sku === productId) : null;
 
-  titleEl.textContent = p ? `[EDIT SPECIMEN // ${p.sku}]` : '[CREATE NEW ARCHIVAL SPECIMEN]';
-  document.getElementById('edit-prod-id').value = p ? p.id : '';
-  document.getElementById('edit-prod-title').value = p ? p.title : '';
-  document.getElementById('edit-prod-sku').value = p ? p.sku : 'AE-026-';
-  document.getElementById('edit-prod-price').value = p ? p.price : 450;
-  document.getElementById('edit-prod-sale').value = p && p.salePrice ? p.salePrice : '';
-  document.getElementById('edit-prod-cat').value = p ? p.category : 'Jackets';
-  document.getElementById('edit-prod-gender').value = p ? p.gender : 'Unisex';
-  document.getElementById('edit-prod-gsm').value = p ? p.gsm : '500 GSM RIPSTOP';
-  document.getElementById('edit-prod-water').value = p ? p.waterproof : '20,000 MM';
-  document.getElementById('edit-prod-seam').value = p ? p.seam : 'ULTRASONIC TAPED';
-  document.getElementById('edit-prod-published').checked = p ? p.published !== false : true;
-  document.getElementById('edit-prod-new').checked = p ? Boolean(p.isNew) : true;
-  document.getElementById('edit-prod-best').checked = p ? Boolean(p.isBestSeller) : false;
-  document.getElementById('edit-prod-desc').value = p ? p.description : '';
-  document.getElementById('edit-prod-specs').value = p ? (p.specs || []).join('\n') : '';
+  if (titleEl) {
+    titleEl.textContent = p ? `[EDIT SPECIMEN // ${p.sku}]` : '[CREATE NEW ARCHIVAL SPECIMEN]';
+  }
 
-  document.getElementById('edit-prod-sizes').value = p ? p.sizes.join(', ') : 'S, M, L, XL';
-  document.getElementById('edit-prod-colors').value = p
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val !== undefined && val !== null ? val : '';
+  };
+  const setChecked = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = Boolean(val);
+  };
+
+  setVal('edit-prod-id', p ? p.id : '');
+  setVal('edit-prod-title', p ? p.title : '');
+  setVal('edit-prod-sku', p ? p.sku : 'AE-026-');
+  setVal('edit-prod-price', p ? p.price : 450);
+  setVal('edit-prod-sale', p && p.salePrice ? p.salePrice : '');
+  setVal('edit-prod-cat', p ? p.category : 'Jackets');
+  setVal('edit-prod-gender', p ? p.gender : 'Unisex');
+  setVal('edit-prod-gsm', p ? (p.gsm || '500 GSM RIPSTOP') : '500 GSM RIPSTOP');
+  setVal('edit-prod-water', p ? (p.waterproof || '20,000 MM') : '20,000 MM');
+  setVal('edit-prod-seam', p ? (p.seam || 'ULTRASONIC TAPED') : 'ULTRASONIC TAPED');
+  setChecked('edit-prod-published', p ? p.published !== false : true);
+  setChecked('edit-prod-new', p ? Boolean(p.isNew) : true);
+  setChecked('edit-prod-best', p ? Boolean(p.isBestSeller) : false);
+  setVal('edit-prod-desc', p ? (p.description || '') : '');
+  setVal('edit-prod-specs', p && Array.isArray(p.specs) ? p.specs.join('\n') : '');
+
+  setVal('edit-prod-sizes', p && Array.isArray(p.sizes) ? p.sizes.join(', ') : 'S, M, L, XL');
+  setVal('edit-prod-colors', p && Array.isArray(p.colors)
     ? p.colors.map(c => `${c.name}:${c.hex}`).join(', ')
-    : 'Obsidian:#121212, Concrete:#8C8C8C';
+    : 'Obsidian:#121212, Concrete:#8C8C8C');
 
-  editorImagesDraft = p ? [...p.images] : ['https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1000&q=85'];
-  editorVariantsDraft = p && p.variants ? JSON.parse(JSON.stringify(p.variants)) : [];
+  editorImagesDraft = p && Array.isArray(p.images) && p.images.length
+    ? [...p.images]
+    : ['https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1000&q=85'];
+  editorVariantsDraft = p && Array.isArray(p.variants) && p.variants.length
+    ? JSON.parse(JSON.stringify(p.variants))
+    : [];
 
   renderEditorImagesPreview();
   if (!editorVariantsDraft.length) rebuildVariantMatrixFromInputs();
@@ -1969,13 +1987,19 @@ function renderEditorVariantsMatrix() {
   container.innerHTML = editorVariantsDraft.map((v, idx) => `
     <div class="bg-charcoal border border-borderDark p-2 flex items-center justify-between gap-2">
       <div class="truncate">
-        <span class="inline-block w-2.5 h-2.5 border border-borderDark mr-1" style="background:${v.colorHex}"></span>
+        <span class="inline-block w-2.5 h-2.5 border border-borderDark mr-1" style="background:${v.colorHex || '#141414'}"></span>
         <span class="text-alabaster font-bold">${v.size}</span>
         <div class="text-[10px] text-concrete truncate">${v.color}</div>
       </div>
-      <input type="number" min="0" value="${v.stock}" onchange="editorVariantsDraft[${idx}].stock = Number(this.value)" class="w-16 bg-obsidian border border-borderDark p-1 text-acid text-right font-bold" />
+      <input type="number" min="0" value="${v.stock}" onchange="updateEditorVariantStock(${idx}, this.value)" class="w-16 bg-obsidian border border-borderDark p-1 text-acid text-right font-bold" />
     </div>
   `).join('');
+}
+
+function updateEditorVariantStock(idx, val) {
+  if (editorVariantsDraft && editorVariantsDraft[idx]) {
+    editorVariantsDraft[idx].stock = Math.max(0, parseInt(val, 10) || 0);
+  }
 }
 
 async function saveProductFromEditor(e) {
@@ -2029,27 +2053,47 @@ async function saveProductFromEditor(e) {
   };
 
   const btn = e.target.querySelector('button[type="submit"]');
-  if (btn) btn.textContent = 'SAVING TO SUPABASE...';
+  const defaultText = 'SAVE SPECIMEN TO CENTRAL DATABASE →';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'SAVING TO CENTRAL DATABASE...';
+  }
+
+  // 1. Immediately persist to local catalog so merchant never loses data & storefront updates instantly
+  const existingIdx = catalog.findIndex(p => p.id === productData.id || p.sku === productData.sku);
+  if (existingIdx !== -1) catalog[existingIdx] = productData;
+  else catalog.unshift(productData);
+
+  saveLocalState();
+  renderAdminDashboard();
+  renderAllStorefrontSections();
 
   try {
     const res = await saveProductToSupabase(productData);
-    if (res?.productId) productData.id = res.productId;
+    if (res?.productId && res.productId !== productData.id) {
+      productData.id = res.productId;
+      saveLocalState();
+      renderAdminDashboard();
+      renderAllStorefrontSections();
+    }
 
-    const existingIdx = catalog.findIndex(p => p.id === productData.id || p.sku === productData.sku);
-    if (existingIdx !== -1) catalog[existingIdx] = productData;
-    else catalog.unshift(productData);
-
-    saveLocalState();
     closeModal('productEditorModal');
-    renderAdminDashboard();
-    renderAllStorefrontSections();
     playOrderSuccessSound();
     showToast(`SPECIMEN ${sku} SYNCHRONIZED`);
   } catch (err) {
-    showToast(`SAVE FAILED: ${err.message}`);
+    closeModal('productEditorModal');
     playWarningSound();
+    console.warn('[Supabase Sync Error]:', err);
+    if (err.message && err.message.includes('row-level security')) {
+      showToast('SAVED LOCALLY // RUN SQL 004 IN SUPABASE TO ENABLE CLUSTER SYNC');
+    } else {
+      showToast(`SAVED LOCALLY (SUPABASE SYNC: ${err.message})`);
+    }
   } finally {
-    if (btn) btn.textContent = 'PERSIST SPECIMEN';
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = defaultText;
+    }
   }
 }
 
@@ -2057,12 +2101,84 @@ async function adminDeleteProduct(id) {
   if (!confirm('CONFIRM ARCHIVAL REMOVAL: Delete this product from database?')) return;
   playHapticClick();
 
-  await deleteProductFromSupabase(id);
-  catalog = catalog.filter(p => p.id !== id);
+  catalog = catalog.filter(p => String(p.id) !== String(id) && p.sku !== id);
   saveLocalState();
   renderAdminDashboard();
   renderAllStorefrontSections();
   showToast('SPECIMEN REMOVED');
+
+  try {
+    await deleteProductFromSupabase(id);
+  } catch (err) {
+    console.warn('[Supabase Delete Warning]:', err);
+  }
+}
+
+async function resetDemoCatalog() {
+  playHapticClick();
+  catalog = DEMO_SEED_PRODUCTS.map(normalizeProduct);
+  saveLocalState();
+  renderAdminDashboard();
+  renderAllStorefrontSections();
+  showToast('DEMO CATALOG RESTORED & SEEDED');
+
+  if (isSupabaseConnected()) {
+    try {
+      showToast('SYNCING DEMO CATALOG TO SUPABASE...');
+      for (const p of catalog) {
+        await saveProductToSupabase(p).catch(console.warn);
+      }
+      showToast('SUPABASE DEMO CATALOG SYNCED');
+    } catch (e) {
+      console.warn('Sync demo catalog error:', e);
+    }
+  }
+}
+
+function clearRecentlyViewed() {
+  recentlyViewed = [];
+  saveLocalState();
+  renderRecentlyViewed();
+  showToast('RECENTLY VIEWED HISTORY CLEARED');
+}
+
+function submitDropRSVP() {
+  const el = document.getElementById('drop-rsvp-email');
+  const email = (el?.value || '').trim();
+  if (!email || !email.includes('@')) {
+    showToast('ENTER A VALID OPERATIVE EMAIL ADDRESS');
+    return;
+  }
+  if (el) el.value = '';
+  showToast('DROP 009 ENCRYPTED ACCESS KEY RESERVED');
+}
+
+function handleNewsletterSubmit(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const el = document.getElementById('newsletter-email');
+  if (el) el.value = '';
+  showToast('REGISTERED FOR ARCHIVE TRANSMISSIONS');
+}
+
+function handleFittingPhotoUpload(e) {
+  const file = e?.target?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const img = document.getElementById('fitting-uploaded-photo');
+    if (img) {
+      img.src = evt.target.result;
+      img.classList.remove('hidden');
+    }
+    showToast('CUSTOMER REFERENCE PHOTO ALIGNED BEHIND 3D MESH');
+  };
+  reader.readAsDataURL(file);
+}
+
+function applyFittingRoomSelection() {
+  const prodId = document.getElementById('fit-garment-select')?.value || 'prod-1';
+  closeModal('fittingRoomModal');
+  openProductPDP(prodId);
 }
 
 // ----------------------------------------------------------------------------
@@ -2563,6 +2679,19 @@ window.toggleLanguage = handleToggleLanguage;
 window.setLanguage = setLanguage;
 window.getLanguage = getLanguage;
 window.t = t;
+window.resetDemoCatalog = resetDemoCatalog;
+window.renderAdminDashboard = renderAdminDashboard;
+window.renderAdminProductsTable = renderAdminProductsTable;
+window.renderAdminOrdersTable = renderAdminOrdersTable;
+window.renderAdminCustomersTable = renderAdminCustomersTable;
+window.renderAdminInventoryModule = renderAdminInventoryModule;
+window.updateEditorVariantStock = updateEditorVariantStock;
+window.clearRecentlyViewed = clearRecentlyViewed;
+window.submitDropRSVP = submitDropRSVP;
+window.handleNewsletterSubmit = handleNewsletterSubmit;
+window.applyFittingRoomSelection = applyFittingRoomSelection;
+window.handleFittingPhotoUpload = handleFittingPhotoUpload;
+window.showToast = showToast;
 
 function handleToggleLanguage() {
   playHapticClick();
